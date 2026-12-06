@@ -91,13 +91,12 @@ export default function DockItem({
 }: DockItemProps) {
   const imgRef = useRef<HTMLImageElement>(null);
   const { width } = useDockHoverAnimation(mouseX, imgRef, dockSize, dockMag);
-  const { winWidth } = useWindowSize();
+  const { isMobile } = useWindowSize();
 
   return (
     <li
       id={`dock-${id}`}
-      onClick={desktop || id === "launchpad" ? () => openApp(id) : () => {}}
-      className="relative flex flex-col justify-end mb-1"
+      className="relative flex shrink-0 flex-col justify-end mb-1"
     >
       <p
         className="tooltip absolute inset-x-0 mx-auto w-max rounded-md bg-c-300/80"
@@ -114,18 +113,21 @@ export default function DockItem({
             alt={title}
             title={title}
             draggable={false}
-            style={winWidth < 640 ? {} : { width, willChange: "width" }}
+            style={isMobile ? {} : { width, willChange: "width" }}
           />
         </a>
       ) : (
+        <button type="button" aria-label={`Open ${title}`} onClick={() => openApp(id)}>
         <motion.img
           ref={imgRef}
           src={img}
           alt={title}
           title={title}
           draggable={false}
-          style={winWidth < 640 ? {} : { width, willChange: "width" }}
+          style={isMobile ? {} : { width, willChange: "width" }}
         />
+        {isMobile && <span className="dock-label">{id === "launchpad" ? "Apps" : title}</span>}
+        </button>
       )}
       <div
         className={`size-1 mx-auto rounded-full bg-c-800 ${isOpen ? "" : "invisible"}`}

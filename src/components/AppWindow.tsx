@@ -76,15 +76,15 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
     <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
       <button
         className="window-btn bg-red-500 dark:bg-red-400"
+        aria-label="Close window"
         onClick={closeWindow}
-        onTouchEnd={closeWindow}
       >
         <span className="icon i-gg:close text-[9px]" />
       </button>
       <button
         className={`window-btn ${max ? "bg-c-400" : "bg-yellow-500 dark:bg-yellow-400"}`}
         onClick={() => setMin(id)}
-        onTouchEnd={() => setMin(id)}
+        aria-label="Minimize window"
         disabled={max}
       >
         <span className={`icon i-fe:minus text-[10px] ${max ? "invisible" : ""}`} />
@@ -94,7 +94,7 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
           disableMax ? "bg-c-400" : "bg-green-500 dark:bg-green-400"
         }`}
         onClick={() => setMax(id)}
-        onTouchEnd={() => setMax(id)}
+        aria-label="Toggle fullscreen"
         disabled={disableMax}
       >
         {!disableMax && (max ? <ExitFullIcon size={9} /> : <FullIcon size={6} />)}
@@ -105,7 +105,7 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
 
 const Window = (props: WindowProps) => {
   const dockSize = useStore((state) => state.dockSize);
-  const { winWidth, winHeight } = useWindowSize();
+  const { winWidth, winHeight, isMobile: mobile } = useWindowSize();
 
   const initWidth = Math.min(winWidth, props.width || 640);
   const initHeight = Math.min(winHeight, props.height || 400);
@@ -120,10 +120,16 @@ const Window = (props: WindowProps) => {
   });
 
   useEffect(() => {
-    setState({
-      ...state,
-      width: Math.min(winWidth, state.width),
-      height: Math.min(winHeight, state.height)
+    setState((previous) => {
+      const width = Math.min(winWidth, previous.width);
+      const height = Math.min(winHeight, previous.height);
+      return {
+        ...previous,
+        width,
+        height,
+        x: Math.max(winWidth, Math.min(previous.x, winWidth * 2 - width)),
+        y: Math.max(0, Math.min(previous.y, winHeight - height - minMarginY))
+      };
     });
   }, [winWidth, winHeight]);
 
@@ -132,13 +138,32 @@ const Window = (props: WindowProps) => {
     ? "opacity-0 invisible transition-opacity duration-300"
     : "";
   const border = props.max ? "" : "border border-gray-500/30";
-  const width = props.max ? winWidth : state.width;
+  const width = mobile ? winWidth - 16 : props.max ? winWidth : state.width;
   const height = props.max ? winHeight : state.height;
   const disableMax = props.aspectRatio !== undefined;
 
   const children = React.cloneElement(props.children as React.ReactElement, {
     width: width
   });
+
+  if (mobile) {
+    return (
+      <section
+        id={`window-${props.id}`}
+        className={`mobile-window bg-c-200 rounded-lg shadow-lg ${minimized}`}
+        style={{ zIndex: props.z }}
+        aria-label={props.title}
+        onPointerDown={() => props.focus(props.id)}
+      >
+        <div className="mobile-window-bar text-c-700">
+          <button type="button" aria-label={`Close ${props.title}`} onClick={(e) => { e.stopPropagation(); props.close(props.id); }}>✕</button>
+          <span className="truncate font-semibold">{props.title}</span>
+          <button type="button" aria-label={`Minimize ${props.title}`} onClick={(e) => { e.stopPropagation(); props.setMin(props.id); }}>−</button>
+        </div>
+        <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+      </section>
+    );
+  }
 
   return (
     <Rnd

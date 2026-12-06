@@ -271,7 +271,7 @@ export default class Terminal extends React.Component<{}, TerminalState> {
 
   generateInputRow = (id: number) => {
     const newRow = (
-      <div key={`terminal-input-row-${id}`} className="flex">
+      <div key={`terminal-input-row-${id}`} className="terminal-input-row flex">
         <div className="w-max hstack space-x-1.5">
           <span className="text-yellow-200">
             ritabrata@macbook-pro <span className="text-green-300">{this.getCurDirName()}</span>
@@ -280,7 +280,8 @@ export default class Terminal extends React.Component<{}, TerminalState> {
         </div>
         <input
           id={`terminal-input-${id}`}
-          className="flex-1 px-1 text-white outline-none bg-transparent"
+          className="min-w-0 flex-1 px-1 text-white outline-none bg-transparent"
+          aria-label="Terminal command"
           onKeyDown={this.keyPress}
           autoFocus={true}
         />

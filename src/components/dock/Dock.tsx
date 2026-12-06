@@ -18,6 +18,7 @@ export default function Dock({
   toggleLaunchpad,
   hide
 }: DockProps) {
+  const { isMobile } = useWindowSize();
   const { dockSize, dockMag } = useStore((state) => ({
     dockSize: state.dockSize,
     dockMag: state.dockMag
@@ -50,6 +51,7 @@ export default function Dock({
       >
         {apps
           .filter((app) => app.showInDock !== false)
+          .filter((app) => !isMobile || ["launchpad", "bear", "safari", "vscode", "github"].includes(app.id))
           .map((app) => (
           <DockItem
             key={`dock-${app.id}`}

@@ -38,7 +38,7 @@ const certs = [
 
 export default function Certificates() {
   return (
-    <div className="flex h-full w-full overflow-auto bg-[#edf5ff] text-[#1d2735]">
+    <div className="certificates flex h-full w-full overflow-auto bg-[#edf5ff] text-[#1d2735]">
       <div className="flex-1 bg-[radial-gradient(circle_at_top,_rgba(255,255,255,0.92),_rgba(236,245,255,0.96)_48%,_rgba(219,233,248,0.94)_100%)] p-5 sm:p-6">
         <div className="flex h-full flex-col overflow-hidden rounded-[30px] border border-[#c8d9ee] bg-white/55 shadow-[0_28px_70px_rgba(33,72,118,0.12)] backdrop-blur-xl">
           <div className="flex items-center gap-3 border-b border-[#d8e4f3] px-5 py-4">

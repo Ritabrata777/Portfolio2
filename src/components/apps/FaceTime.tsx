@@ -62,7 +62,7 @@ const Sidebar = ({ state, onTake, onSave, onSelect }: SidebarProps) => {
   }));
 
   return (
-    <div className="absolute w-74 h-full z-1 left-0 top-0 flex flex-col bg-zinc-900/85 backdrop-blur-xl">
+    <div className="facetime-sidebar absolute w-74 h-full z-1 left-0 top-0 flex flex-col bg-zinc-900/85 backdrop-blur-xl">
       <div className="p-5 space-y-2.5 text-sm">
         <button
           className="flex-center space-x-1 w-full py-1 text-white bg-green-700 rounded-md"
@@ -116,7 +116,7 @@ const FaceTime = () => {
   });
 
   return (
-    <div className="relative h-full">
+    <div className="facetime relative h-full">
       <Sidebar
         state={state}
         onTake={() => {
@@ -134,9 +134,10 @@ const FaceTime = () => {
         }}
       />
 
-      <div className="h-full bg-zinc-800">
+      <div className="facetime-preview h-full bg-zinc-800">
         {!state.curImage ? (
           <Webcam
+            playsInline
             mirrored={true}
             audio={false}
             ref={webcamRef}

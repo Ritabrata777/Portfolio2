@@ -202,6 +202,7 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
 };
 
 const Bear = () => {
+  const { isMobile } = useWindowSize();
   const [state, setState] = useState<BearState>({
     curSidebar: 0,
     curMidbar: 0,
@@ -231,17 +232,25 @@ const Bear = () => {
 
   return (
     <div className="bear font-avenir flex h-full">
-      <div className="w-44 overflow-auto bg-gray-700">
+      {isMobile && <nav className="bear-mobile-nav" aria-label="Portfolio sections">
+        <select aria-label="Portfolio category" value={state.curSidebar} onChange={(event) => { const index = Number(event.target.value); setMidBar(bear[index].md, index); }}>
+          {bear.map((category, index) => <option key={category.id} value={index}>{category.title}</option>)}
+        </select>
+        <select aria-label="Portfolio article" value={state.curMidbar} onChange={(event) => { const index = Number(event.target.value); const item = state.midbarList[index]; setContent(item.id, item.file, index); }}>
+          {state.midbarList.map((item, index) => <option key={item.id} value={index}>{item.title}</option>)}
+        </select>
+      </nav>}
+      {!isMobile && <><div className="bear-sidebar w-44 overflow-auto bg-gray-700">
         <Sidebar cur={state.curSidebar} setMidBar={setMidBar} />
       </div>
-      <div className="w-80 overflow-auto" bg="gray-50 dark:gray-800" border="r c-300">
+      <div className="bear-notes w-80 overflow-auto" bg="gray-50 dark:gray-800" border="r c-300">
         <Middlebar
           items={state.midbarList}
           cur={state.curMidbar}
           setContent={setContent}
         />
-      </div>
-      <div className="flex-1 overflow-auto" bg="gray-50 dark:gray-800">
+      </div></>}
+      <div className="bear-content min-w-0 flex-1 overflow-auto" bg="gray-50 dark:gray-800">
         <Content contentID={state.contentID} contentURL={state.contentURL} />
       </div>
     </div>

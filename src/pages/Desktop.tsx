@@ -1,6 +1,6 @@
 import React from "react";
 import { apps, wallpapers } from "~/configs";
-import { minMarginY } from "~/utils";
+import { minMarginY, isCompactScreen } from "~/utils";
 import type { MacActions } from "~/types";
 
 interface DesktopState {
@@ -45,7 +45,7 @@ const DesktopShortcut = ({
   return (
     <button
       type="button"
-      className="absolute right-5 top-12 z-20 flex w-22 flex-col items-center rounded-2xl px-2 py-2 text-white/95 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40 cursor-pointer"
+      className="absolute right-5 top-12 z-0 flex w-22 flex-col items-center rounded-2xl px-2 py-2 text-white/95 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40 cursor-pointer"
       onClick={(e) => {
         e.stopPropagation();
         openApp(id);
@@ -62,6 +62,7 @@ const DesktopShortcut = ({
 };
 
 export default function Desktop(props: MacActions) {
+  const { winHeight, isMobile } = useWindowSize();
   const [state, setState] = useState({
     showApps: {},
     appsZ: {},
@@ -116,6 +117,10 @@ export default function Desktop(props: MacActions) {
   }, []);
 
   const toggleLaunchpad = (target: boolean): void => {
+    if (isCompactScreen()) {
+      setState((previous) => ({ ...previous, showLaunchpad: target }));
+      return;
+    }
     const r = document.querySelector(`#launchpad`) as HTMLElement;
     if (target) {
       r.style.transform = "scale(1)";
@@ -169,6 +174,10 @@ export default function Desktop(props: MacActions) {
   };
 
   const minimizeApp = (id: string): void => {
+    if (isCompactScreen()) {
+      setAppMin(id, true);
+      return;
+    }
     setWindowPosition(id);
 
     // get the corrosponding dock icon's position
@@ -228,7 +237,8 @@ export default function Desktop(props: MacActions) {
       showApps: showApps,
       appsZ: appsZ,
       maxZ: maxZ,
-      currentTitle: currentApp.title
+      currentTitle: currentApp.title,
+      showLaunchpad: false
     });
 
     const minApps = state.minApps;
@@ -236,13 +246,13 @@ export default function Desktop(props: MacActions) {
     if (minApps[id]) {
       // move to window's last position
       const r = document.querySelector(`#window-${id}`) as HTMLElement;
-      r.style.transform = `translate(${r.style.getPropertyValue(
+      if (!isCompactScreen()) r.style.transform = `translate(${r.style.getPropertyValue(
         "--window-transform-x"
       )}, ${r.style.getPropertyValue("--window-transform-y")}) scale(1)`;
       r.style.transition = "ease-in 0.3s";
       // remove it from the minimized app list
       minApps[id] = false;
-      setState({ ...state, minApps });
+      setState((previous) => ({ ...previous, minApps, showLaunchpad: false }));
     }
   };
 
@@ -281,8 +291,9 @@ export default function Desktop(props: MacActions) {
 
   return (
     <div
-      className="size-full overflow-hidden bg-center bg-cover"
+      className="portfolio-desktop size-full overflow-hidden bg-center bg-cover"
       style={{
+        height: isMobile ? winHeight : "100%",
         backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`,
         filter: `brightness( ${(brightness as number) * 0.7 + 50}% )`
       }}
@@ -325,7 +336,7 @@ export default function Desktop(props: MacActions) {
       )}
 
       {/* Launchpad */}
-      <Launchpad show={state.showLaunchpad} toggleLaunchpad={toggleLaunchpad} />
+      <Launchpad show={state.showLaunchpad} toggleLaunchpad={toggleLaunchpad} openApp={openApp} />
 
       {/* Simulated keyboard backlight */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex justify-center">

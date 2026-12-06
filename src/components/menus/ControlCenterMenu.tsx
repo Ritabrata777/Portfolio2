@@ -130,7 +130,7 @@ export default function ControlCenterMenu({
 
   return (
     <div
-      className="w-80 h-[29rem] max-w-full shadow-menu p-2.5 text-c-black bg-c-100/70"
+      className="control-center w-80 h-[29rem] max-w-full shadow-menu p-2.5 text-c-black bg-c-100/70"
       pos="fixed top-9.5 right-0 sm:right-1.5"
       border="~ menu rounded-2xl"
       grid="~ cols-4 rows-6 gap-2"

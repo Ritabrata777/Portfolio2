@@ -50,8 +50,8 @@ export default function GitHub() {
         </button>
       </div>
 
-      <div className="flex flex-1 gap-4 overflow-auto p-4">
-        <div className="w-52 shrink-0">
+      <div className="flex min-h-0 flex-1 flex-col sm:flex-row gap-4 overflow-auto p-4">
+        <div className="w-full sm:w-52 shrink-0">
           <img
             src="img/ui/avatar.jpg"
             alt="Ritabrata Majumdar"

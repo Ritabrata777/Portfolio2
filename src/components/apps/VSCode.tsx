@@ -610,7 +610,7 @@ function TicTacToeGame() {
         : "AI thinking";
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#181818] text-[#d4d4d4]">
+    <div className="game-preview flex h-full min-h-0 flex-col bg-[#181818] text-[#d4d4d4]">
       <div className="flex shrink-0 items-center justify-between border-b border-[#2b2b2b] px-4 py-3">
         <div>
           <div className="text-sm font-semibold text-white">Tic Tac Toe</div>
@@ -620,7 +620,7 @@ function TicTacToeGame() {
           Reset
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-4">
+      <div className="game-body flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-4">
         <div className="text-xs uppercase tracking-[0.16em] text-[#8f8f8f]">{status}</div>
         <div className="grid grid-cols-3 gap-2">
           {board.map((cell, index) => {
@@ -630,6 +630,7 @@ function TicTacToeGame() {
               <button
                 type="button"
                 key={index}
+                  aria-label={`Cell ${index + 1}${cell ? `: ${cell}` : ""}`}
                 onClick={() => play(index)}
                 className={`flex h-16 w-16 items-center justify-center rounded border text-3xl font-semibold transition sm:h-18 sm:w-18 ${
                   winning
@@ -753,7 +754,7 @@ function SnakeGame() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-[#181818] text-[#d4d4d4]">
+    <div className="game-preview flex h-full min-h-0 flex-col bg-[#181818] text-[#d4d4d4]">
       <div className="flex shrink-0 items-center justify-between border-b border-[#2b2b2b] px-4 py-3">
         <div>
           <div className="text-sm font-semibold text-white">Snake</div>
@@ -763,7 +764,7 @@ function SnakeGame() {
           Reset
         </button>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-4">
+      <div className="game-body flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-4">
         <div className="flex w-full max-w-72 items-center justify-between text-xs">
           <span className="rounded bg-[#252526] px-2 py-1 text-[#cccccc]">Score {score}</span>
           <span className="rounded bg-[#252526] px-2 py-1 text-[#cccccc]">Best {best}</span>
@@ -881,13 +882,21 @@ function TerminalPanel({ activeFile }: { activeFile: FileId }) {
 }
 
 export default function VSCode() {
+  const { isMobile } = useWindowSize();
+  const [mobilePanel, setMobilePanel] = useState<"preview" | "code">("preview");
   const [activeFile, setActiveFile] = useState<FileId>("tic-tac-toe.tsx");
   const [activity, setActivity] = useState<ActivityId>("explorer");
   const activeMeta = workspaceFiles[activeFile];
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-[#1e1e1e] text-[#d4d4d4]">
-      <header className="flex h-9 shrink-0 items-center justify-between border-b border-[#242424] bg-[#2b2b2b] px-3 text-xs text-[#cccccc]">
+      {isMobile ? <div className="mobile-code-toolbar">
+        <select aria-label="Choose file" value={activeFile} onChange={(event) => setActiveFile(event.target.value as FileId)}>
+          {Object.entries(workspaceFiles).map(([id, file]) => <option key={id} value={id}>{file.title}</option>)}
+        </select>
+        <button type="button" aria-pressed={mobilePanel === "preview"} onClick={() => setMobilePanel("preview")}>Play</button>
+        <button type="button" aria-pressed={mobilePanel === "code"} onClick={() => setMobilePanel("code")}>Code</button>
+      </div> : <header className="flex h-9 shrink-0 items-center justify-between border-b border-[#242424] bg-[#2b2b2b] px-3 text-xs text-[#cccccc]">
         <div className="hidden w-52 items-center gap-1 sm:flex">
           <button type="button" aria-label="Back" className="flex h-6 w-6 items-center justify-center rounded text-[#8f8f8f] hover:bg-[#3a3a3a] hover:text-white">
             <Glyph label="<" />
@@ -912,10 +921,10 @@ export default function VSCode() {
             <Glyph label="..." />
           </button>
         </div>
-      </header>
+      </header>}
 
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-12 shrink-0 flex-col items-center justify-between bg-[#333333]">
+        {!isMobile && <><nav className="flex w-12 shrink-0 flex-col items-center justify-between bg-[#333333]">
           <div className="w-full">
             <ActivityButton active={activity === "explorer"} label="Explorer" onClick={() => setActivity("explorer")} icon={<Icon name="files" />} />
             <ActivityButton active={activity === "search"} label="Search" onClick={() => setActivity("search")} icon={<Icon name="search" />} />
@@ -929,14 +938,14 @@ export default function VSCode() {
           </div>
         </nav>
 
-        <Sidebar activeFile={activeFile} activity={activity} onOpen={setActiveFile} />
+        <Sidebar activeFile={activeFile} activity={activity} onOpen={setActiveFile} /></>}
 
         <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-            <Editor activeFile={activeFile} onOpen={setActiveFile} />
-            <Preview activeFile={activeFile} />
+          <div className="mobile-code-panels flex min-h-0 flex-1 flex-col lg:flex-row" data-mobile-view={mobilePanel}>
+            {(!isMobile || mobilePanel === "code") && <Editor activeFile={activeFile} onOpen={setActiveFile} />}
+            {(!isMobile || mobilePanel === "preview") && <Preview activeFile={activeFile} />}
           </div>
-          <TerminalPanel activeFile={activeFile} />
+          {!isMobile && <TerminalPanel activeFile={activeFile} />}
         </main>
       </div>
 

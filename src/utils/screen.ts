@@ -4,6 +4,10 @@ interface FsDocumentElement extends HTMLElement {
   webkitRequestFullscreen?: () => void;
 }
 
+// A phone remains a touch layout after rotating to landscape.
+export const compactScreenQuery = "(max-width: 767px), (pointer: coarse) and (max-width: 1023px)";
+export const isCompactScreen = () => window.matchMedia(compactScreenQuery).matches;
+
 interface FsDocument extends Document {
   webkitIsFullScreen?: boolean;
   mozFullScreen?: boolean;

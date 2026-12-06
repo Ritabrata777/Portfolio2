@@ -1,14 +1,16 @@
-import { wallpapers, launchpadApps } from "~/configs";
+import { wallpapers, launchpadApps, apps } from "~/configs";
 
 interface LaunchpadProps {
   show: boolean;
   toggleLaunchpad: (target: boolean) => void;
+  openApp: (id: string) => void;
 }
 
 const placeholderText = "Search";
 
-export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
+export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadProps) {
   const dark = useStore((state) => state.dark);
+  const { isMobile } = useWindowSize();
 
   const [searchText, setSearchText] = useState("");
   const [focus, setFocus] = useState(false);
@@ -26,6 +28,24 @@ export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
 
   const close = show ? "" : "opacity-0 invisible transition-opacity duration-200";
   const results = search();
+
+  if (isMobile) {
+    const mobileApps = apps.filter((app) => app.desktop && app.title.toLowerCase().includes(searchText.toLowerCase()));
+    return (
+      <div id="launchpad" className={`mobile-launchpad ${close}`} role="dialog" aria-label="Apps" aria-hidden={!show}>
+        <header><h2>Apps</h2><button type="button" aria-label="Close Apps" onClick={() => toggleLaunchpad(false)}>✕</button></header>
+        <input aria-label="Search apps" placeholder="Search apps" value={searchText} onChange={(event) => setSearchText(event.target.value)} />
+        <div className="mobile-app-grid">
+          {mobileApps.map((app) => (
+            <button key={app.id} type="button" aria-label={`Open ${app.title}`} onClick={() => { toggleLaunchpad(false); openApp(app.id); }}>
+              <img src={app.img} alt="" /><span>{app.title}</span>
+            </button>
+          ))}
+        </div>
+        {mobileApps.length === 0 && <p>No apps match your search.</p>}
+      </div>
+    );
+  }
 
   return (
     <div

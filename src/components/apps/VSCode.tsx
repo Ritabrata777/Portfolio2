@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { getBestTicTacToeMove, getTicTacToeResult, type TicCell } from "./tic-tac-toe";
+import ticTacToeSource from "./tic-tac-toe?raw";
 
 type FileId = "readme.md" | "tic-tac-toe.tsx" | "snake.tsx" | "package.json";
 type ActivityId = "explorer" | "search" | "source" | "run" | "extensions";
-type Player = "X" | "O";
-type TicCell = Player | null;
 type Direction = "up" | "down" | "left" | "right";
 type IconName =
   | "files"
@@ -28,11 +28,6 @@ interface SnakePoint {
   y: number;
 }
 
-interface TicTacToeResult {
-  winner: Player | null;
-  line: number[];
-}
-
 const fileOrder: FileId[] = ["readme.md", "tic-tac-toe.tsx", "snake.tsx", "package.json"];
 
 const workspaceFiles: Record<FileId, CodeFile> = {
@@ -46,7 +41,7 @@ This workspace works like a tiny VS Code project.
 
 ## Games
 
-- tic-tac-toe.tsx: play X against a simple blocker AI.
+- tic-tac-toe.tsx: play X against an unbeatable minimax AI.
 - snake.tsx: collect pixels, dodge walls, keep the score climbing.
 
 Open a file from Explorer or from the tabs, then press Run Preview.
@@ -56,38 +51,7 @@ Snake also supports arrow keys and WASD while this window is open.`
     title: "tic-tac-toe.tsx",
     path: "ritabrata-games/src/games/tic-tac-toe.tsx",
     language: "TypeScript React",
-    code: `type Player = "X" | "O";
-type Cell = Player | null;
-
-const wins = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6]
-];
-
-function getWinner(board: Cell[]) {
-  return wins.find(([a, b, c]) => {
-    return board[a] && board[a] === board[b] && board[a] === board[c];
-  });
-}
-
-export function TicTacToe() {
-  const [board, setBoard] = useState<Cell[]>(Array(9).fill(null));
-
-  function play(index: number) {
-    if (board[index] || getWinner(board)) return;
-    const next = [...board];
-    next[index] = "X";
-    setBoard(next);
-  }
-
-  return <GameBoard cells={board} onPlay={play} />;
-}`
+    code: ticTacToeSource
   },
   "snake.tsx": {
     title: "snake.tsx",
@@ -142,17 +106,6 @@ export function Snake() {
 }`
   }
 };
-
-const ticTacToeWins = [
-  [0, 1, 2],
-  [3, 4, 5],
-  [6, 7, 8],
-  [0, 3, 6],
-  [1, 4, 7],
-  [2, 5, 8],
-  [0, 4, 8],
-  [2, 4, 6]
-];
 
 const snakeGridSize = 13;
 const initialSnake: SnakePoint[] = [
@@ -266,41 +219,6 @@ function fileIcon(file: FileId) {
   }
 
   return <Glyph label="TS" className="text-[#4fc1ff]" />;
-}
-
-function getTicTacToeResult(board: TicCell[]): TicTacToeResult {
-  for (const line of ticTacToeWins) {
-    const [a, b, c] = line;
-    const winner = board[a];
-
-    if (winner && winner === board[b] && winner === board[c]) {
-      return { winner, line };
-    }
-  }
-
-  return { winner: null, line: [] };
-}
-
-function getBestTicTacToeMove(board: TicCell[]): number {
-  const empty = board
-    .map((cell, index) => (cell ? -1 : index))
-    .filter((index) => index !== -1);
-
-  const findMove = (player: Player) =>
-    empty.find((index) => {
-      const test = [...board];
-      test[index] = player;
-      return getTicTacToeResult(test).winner === player;
-    });
-
-  return (
-    findMove("O") ??
-    findMove("X") ??
-    (board[4] ? undefined : 4) ??
-    empty.find((index) => [0, 2, 6, 8].includes(index)) ??
-    empty[0] ??
-    0
-  );
 }
 
 function samePoint(a: SnakePoint, b: SnakePoint) {
@@ -614,7 +532,7 @@ function TicTacToeGame() {
       <div className="flex shrink-0 items-center justify-between border-b border-[#2b2b2b] px-4 py-3">
         <div>
           <div className="text-sm font-semibold text-white">Tic Tac Toe</div>
-          <div className="text-xs text-[#8f8f8f]">You are X. The preview plays the compiled component.</div>
+          <div className="text-xs text-[#8f8f8f]">You play X. The unbeatable AI plays O.</div>
         </div>
         <button type="button" onClick={reset} className="rounded bg-[#0e639c] px-3 py-1.5 text-xs text-white hover:bg-[#1177bb]">
           Reset
@@ -650,7 +568,7 @@ function TicTacToeGame() {
           </div>
           <div className="rounded border border-[#333] bg-[#202020] p-2">
             <div className="text-[#8f8f8f]">Mode</div>
-            <div className="mt-1 font-semibold text-white">AI</div>
+            <div className="mt-1 font-semibold text-white">Minimax</div>
           </div>
           <div className="rounded border border-[#333] bg-[#202020] p-2">
             <div className="text-[#8f8f8f]">File</div>

@@ -84,7 +84,7 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
             className="max-w-[1100px] mx-auto mt-8 w-full px-4 sm:px-10"
             grid="~ flow-row cols-4 sm:cols-7"
           >
-            {results.map((app) => (
+            {results.map((app) => app.link ? (
               <div key={`launchpad-${app.id}`} h="32 sm:36" flex="~ col">
                 <a
                   className="w-14 sm:w-20 mx-auto"
@@ -99,6 +99,20 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
                   {app.title}
                 </span>
               </div>
+            ) : (
+              <button
+                key={app.id}
+                type="button"
+                className="flex flex-col items-center gap-2 text-white text-sm h-36"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  toggleLaunchpad(false);
+                  openApp(app.id);
+                }}
+              >
+                <img className="w-20" src={app.img} alt="" />
+                {app.title}
+              </button>
             ))}
           </div>
         ) : (
@@ -109,11 +123,7 @@ export default function Launchpad({ show, toggleLaunchpad, openApp }: LaunchpadP
             <div className="mt-6 text-sm uppercase tracking-[0.28em] text-white/60">
               Launchpad
             </div>
-            <div className="mt-3 text-3xl font-semibold">No items here right now</div>
-            <div className="mt-4 max-w-md text-base leading-7 text-white/70">
-              Launchpad has been cleared out for a cleaner desktop. New shortcuts can
-              be added back later if you want a more app-filled look again.
-            </div>
+            <div className="mt-3 text-xl font-semibold">No apps match your search.</div>
           </div>
         )}
       </div>

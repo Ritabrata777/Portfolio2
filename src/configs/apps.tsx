@@ -2,6 +2,8 @@ import { appBarHeight } from "~/utils";
 import type { AppsData } from "~/types";
 import Certificates from "~/components/apps/Certificates";
 import GitHub from "~/components/apps/GitHub";
+import SoundPad from "~/components/apps/SoundPad";
+import { soundPad } from "./launchpad";
 
 const apps: AppsData[] = [
   {
@@ -86,6 +88,16 @@ const apps: AppsData[] = [
     y: -10,
     img: "img/icons/certificates-folder.svg",
     content: <Certificates />
+  },
+  {
+    ...soundPad,
+    desktop: true,
+    showInDock: false,
+    width: 570,
+    height: 550,
+    minWidth: 320,
+    minHeight: 320,
+    content: <SoundPad />
   },
   {
     id: "github",

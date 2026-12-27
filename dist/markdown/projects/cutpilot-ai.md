@@ -1,24 +1,35 @@
 # CutPilot AI
 
-Premiere Pro assistant that watches your footage and drafts the cut.
+Upload raw footage from Premiere Pro to Gemini, detect silences, repeats, and viral moments, and assemble a non-destructive AutoCut sequence via ExtendScript.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Silence trimming and highlight hunting eat editing hours. CutPilot drafts a tight sequence first.
+## Problem
 
-## How it works
+Reviewing raw talking-head and long-form footage to cut dead air, repeated takes, and highlight hooks is tedious manual timeline work.
 
-1. Panel uploads clips through the Gemini Files API.
-2. AI marks silences, repeats, and viral moments.
-3. ExtendScript builds a new sequence with AutoCut edits applied.
+Video editors working inside Premiere Pro who want a fast rough-cut sequence assembled automatically without altering their original clips.
 
-## Tech stack
+## What I built
 
-- Adobe CEP 11, ExtendScript JSX
-- JavaScript + CSS panel, PowerShell installer
+A Premiere Pro CEP 11 assistant panel that analyzes uploaded clips with Gemini and generates a clean new sequence.
 
-## Key features
+- Clip upload integration using the Gemini Files API directly from the Premiere panel.
+- Automated pass marking silences, repeated takes, and high-engagement viral moments.
+- ExtendScript JSX sequence builder generating a fresh, non-destructive AutoCut timeline.
+- PowerShell installer helper for deploying the CEP 11 panel cleanly.
 
-- Silence and repeat removal
-- Viral-moment assembly
-- Non-destructive new-sequence output
+## Architecture & implementation
+
+- **Panel** · Adobe CEP 11 HTML/JavaScript/CSS extension hosted inside Premiere Pro.
+- **Analysis & Assembly** · Clips upload through the Gemini Files API to extract timestamped edit decisions, which ExtendScript converts into cuts on a newly created Premiere sequence.
+
+## Challenges & tradeoffs
+
+- **Destructive timeline edits vs. editor trust** · Modifying an editor's active timeline directly risks overwriting work; generating a separate new sequence keeps every rough cut reversible and easy to refine.
+- **Large clip uploads vs. fast turnaround** · Delegating multimodal clip inspection to the Gemini Files API avoids heavy local transcription/vision pipelines inside the lightweight CEP sandbox.
+
+## Stack
+
+- **Host & Panel** · Adobe Premiere Pro, CEP 11, ExtendScript JSX, JavaScript, CSS
+- **AI & Setup** · Gemini Files API, PowerShell installer

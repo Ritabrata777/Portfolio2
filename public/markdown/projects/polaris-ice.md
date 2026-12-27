@@ -1,26 +1,35 @@
 # POLARIS-ICE
 
-Water-ice mapper for the lunar south pole using Chandrayaan-2 radar and elevation.
+Convert Chandrayaan-2 DFSAR radar strips and LDEM elevation data into lunar south-pole water-ice masks, ranked landing sites, and A* rover traverses.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Landing near ice without knowing where it is wastes a mission. POLARIS-ICE turns raw radar into go or no-go maps.
+## Problem
 
-## How it works
+Selecting a lunar landing zone or rover path without reliable ice-probability and terrain hazard maps risks landing in steep, shadowed, or barren terrain.
 
-1. Ingests DFSAR CPR strips and LDEM elevation GeoTIFFs.
-2. Physics thresholds convert CPR plus slope and shadow into ice probability.
-3. Sites are scored for ice richness, flatness, and sunlight.
-4. A* plans a rover traverse that links high-value stops while avoiding hazards. HTML report captures maps and metrics.
+Mission planners and planetary-science analysts (built for Bharatiya Antariksh Hackathon PS-08) who need transparent, physics-driven site selection.
 
-## Tech stack
+## What I built
 
-- Python, NumPy, SciPy, Rasterio / GDAL, Matplotlib
-- DFSAR + LDEM inputs, A* planner
+A geospatial radar-and-terrain analysis pipeline generating ice probability maps, ranked candidate landing sites, and hazard-aware rover routes.
 
-## Key features
+- Ingestion pipeline for DFSAR Circular Polarization Ratio (CPR) strips and LDEM elevation GeoTIFFs.
+- Physics-based thresholding combining CPR, surface slope, and illumination/shadowing into water-ice masks without ML training.
+- Candidate landing-site scorer ranking zones by ice richness, flatness, and sunlight availability with explicit reasons.
+- `A*` path planner connecting high-value targets while avoiding steep slopes and hazards, exported as an HTML report with maps and metrics.
 
-- No ML training required
-- Ranked landing candidates with reasons
-- Rover path output for operations
-- Bharatiya Antariksh Hackathon PS-08
+## Architecture & implementation
+
+- **Geospatial Processing** · Python, Rasterio / GDAL, NumPy, and SciPy align multi-layer GeoTIFF grids and compute slope and terrain masks.
+- **Planning & Reporting** · Deterministic physics rules generate candidate scores, `A*` computes safe traverse paths, and Matplotlib outputs visual maps into a shareable HTML report.
+
+## Challenges & tradeoffs
+
+- **Physics rules vs. black-box ML** · Labeled ground-truth lunar ice datasets are scarce; deterministic CPR + slope + shadow thresholds avoid overfitting and keep every landing-site score explainable.
+- **Ice richness vs. rover traversability** · The highest-ice craters often have steep, permanently shadowed walls; weighted site scoring and `A*` slope penalties balance science return against safety.
+
+## Stack
+
+- **Core & Geospatial** · Python, NumPy, SciPy, Rasterio / GDAL, Matplotlib
+- **Inputs & Algorithms** · Chandrayaan-2 DFSAR CPR, LDEM GeoTIFF, A* path planning

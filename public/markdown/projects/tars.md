@@ -1,24 +1,34 @@
 # TARS
 
-Desk robot that chats, reports weather, and reacts on a tiny screen.
+Connect an ESP8266 microcontroller over Wi-Fi to pull live weather, generate conversational replies with Gemini, and animate expressions on an OLED screen.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Embedded AI feels abstract until it talks back. TARS makes it tangible and fun.
+## Problem
 
-## How it works
+Embedded AI projects often remain invisible background services instead of interactive physical companions you can talk to on a desk.
 
-1. ESP8266 connects over Wi-Fi and pulls weather plus prompts.
-2. Gemini API generates short conversational replies.
-3. OLED shows faces, text, and status with Arduino-driven timing.
+Makers and embedded AI enthusiasts looking for a compact, expressive microcontroller build that combines live data with conversational personality.
 
-## Tech stack
+## What I built
 
-- ESP8266, OLED, Arduino firmware
-- Gemini API conversation layer
+A desk-sized conversational robot powered by an `ESP8266`, an OLED display, and the Gemini API.
 
-## Key features
+- Wi-Fi connectivity on `ESP8266` fetching live weather data alongside user prompts.
+- Gemini API integration generating short, personality-driven conversational replies.
+- Arduino-timed OLED renderer displaying animated faces, dialogue text, and live status.
 
-- Voice-like chat on microcontroller
-- Weather plus personality display
-- Great demo for embedded AI
+## Architecture & implementation
+
+- **Microcontroller & Display** · `ESP8266` running Arduino firmware drives the OLED screen with timed facial expressions and scrolling text.
+- **Cloud Intelligence** · Wi-Fi client queries weather endpoints and the Gemini API for concise responses sized for the tiny display.
+
+## Challenges & tradeoffs
+
+- **Tiny OLED viewport vs. LLM verbosity** · Long model replies overflow small screens; prompting Gemini for short, personality-matched replies keeps text legible alongside face animations.
+- **MCU memory limits** · Offloading conversational generation to the Gemini API lets an inexpensive `ESP8266` act as an expressive AI terminal without local model weight constraints.
+
+## Stack
+
+- **Hardware & Firmware** · ESP8266, OLED display, Arduino firmware
+- **AI & Services** · Gemini API, Wi-Fi weather feed

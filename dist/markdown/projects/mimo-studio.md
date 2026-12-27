@@ -1,26 +1,37 @@
 # Mimo Studio
 
-Native AI schematic studio. Describe a circuit in words, get a plan, a schematic proposal, and a BOM you can build from.
+Describe a circuit in plain language, generate a typed engineering plan and BOM, preview the schematic natively, and export KiCad-compatible files.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Starting a PCB from blank canvas is slow. Mimo turns intent into a typed starting point with exportable output.
+## Problem
 
-## How it works
+Starting a hardware schematic from a blank canvas requires manually translating system intent into block diagrams, part selections, and net connections before layout can even begin.
 
-1. Prompt describes the goal, constraints, and parts on hand.
-2. AI produces an engineering plan with block choices.
-3. Native egui canvas renders schematic and BOM proposal.
-4. One click exports KiCad-compatible files for layout and fab.
+Hardware engineers and makers who want to go from circuit requirements and parts on hand to an editable schematic and BOM quickly.
 
-## Tech stack
+## What I built
 
-- Rust 1.88, egui 0.29 / eframe canvas
-- Axum backend, Postgres store
-- MCP catalog, schematic-core crate, KiCad export
+A native Rust desktop schematic studio with an AI planning loop, typed schematic representation, and KiCad export.
 
-## Key features
+- Prompt-driven workflow capturing circuit goals, constraints, and available parts.
+- Structured AI planning step that proposes functional blocks and component choices.
+- Native `egui` / `eframe` canvas rendering the generated schematic proposal alongside a typed BOM with sourcing hints.
+- Local workspace supporting reusable circuit blocks and one-click KiCad-compatible export for layout and fabrication.
 
-- Prompt to plan to schematic loop
-- Local workspace with reusable blocks
-- Typed BOM with sourcing hints
+## Architecture & implementation
+
+- **Native UI** · Rust `1.88` desktop canvas built with `egui 0.29` / `eframe` for responsive schematic inspection without browser overhead.
+- **Core & Backend** · Shared `schematic-core` crate paired with an Axum backend and Postgres persistence layer.
+- **Parts & Export** · MCP component catalog supplies part metadata into the typed BOM, and the exporter emits KiCad-compatible files directly from the typed schematic model.
+
+## Challenges & tradeoffs
+
+- **Freeform AI text vs. valid schematics** · Unstructured LLM output breaks netlists and pin mappings; constraining proposals into typed `schematic-core` structures ensures every generated block can be rendered and exported to KiCad.
+- **Native canvas vs. web UI** · Building in `egui` trades browser CSS convenience for snappy pan/zoom rendering and tight type sharing with the Rust core crates.
+
+## Stack
+
+- **Desktop & Core** · Rust 1.88, egui 0.29, eframe, `schematic-core`
+- **Backend & Data** · Axum, Postgres, MCP catalog
+- **EDA Output** · KiCad-compatible export

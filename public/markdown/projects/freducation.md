@@ -1,27 +1,37 @@
 # Freducation
 
-Community library where regional study material is easy to share and find.
+Upload regional study PDFs, links, images, MCQs, or videos, enrich metadata with Gemini, moderate submissions, and serve a personalized learning feed.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Good notes and question sets stay locked in chats. Freducation gives them a searchable home with quality control.
+## Problem
 
-## How it works
+Useful regional study notes, solved papers, and MCQ sets often stay buried inside chat groups where they cannot be searched, tagged, or moderated for quality.
 
-1. Anyone uploads PDF, link, image, MCQ, or video.
-2. Gemini generates title, tags, subject, and summary.
-3. Moderators approve to the public feed.
-4. Learners follow subjects and get personalized recommendations.
+Students and volunteer educators who need a structured, searchable community library with lightweight curation.
 
-## Tech stack
+## What I built
 
-- TanStack Start v1, React 19, Vite 7, TypeScript
-- Tailwind v4 + Radix UI
-- Supabase Postgres with RLS, Auth, and Storage
-- Gemini API for metadata
+A moderated community learning platform with AI-assisted tagging and a subject-personalized discovery feed.
 
-## Key features
+- Multi-format upload workflow supporting PDFs, links, images, MCQs, and videos.
+- Gemini metadata enrichment generating titles, subject tags, and summaries automatically on upload.
+- Moderation queue allowing reviewers to approve submissions before they enter the public feed.
+- Subject-following, personalized feed, and search backed by row-level security.
 
-- Auto-tagging and summaries
-- Moderation queue
-- Personalized feed and search
+## Architecture & implementation
+
+- **App Framework** · TanStack Start v1 with React 19, Vite 7, TypeScript, Tailwind CSS v4, and Radix UI primitives.
+- **Backend & Access** · Supabase Postgres, Auth, and Storage handle files and user sessions with row-level security (RLS) enforcing moderation and visibility boundaries.
+- **AI Enrichment** · Gemini API extracts structured titles, subjects, tags, and concise summaries from submitted materials.
+
+## Challenges & tradeoffs
+
+- **Spam/low-quality uploads vs. frictionless sharing** · Allowing unmoderated public posts degrades search relevance, while manual tagging slows contributors down; Gemini auto-fills metadata at upload time while an RLS-backed moderation queue gates public visibility.
+- **Multi-format indexing** · Normalizing PDFs, links, MCQs, and videos under one unified metadata schema keeps search and subject feeds consistent across resource types.
+
+## Stack
+
+- **Frontend** · TanStack Start v1, React 19, Vite 7, TypeScript, Tailwind CSS v4, Radix UI
+- **Backend & Auth** · Supabase (Postgres, RLS, Auth, Storage)
+- **AI** · Gemini API

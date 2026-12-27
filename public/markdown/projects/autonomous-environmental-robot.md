@@ -1,24 +1,34 @@
 # Autonomous Environmental Robot
 
-Rover that patrols, senses, and maps its surroundings alone.
+Patrol sites autonomously on an ESP32-CAM rover while logging geotagged MQ-135 air-quality readings and camera frames in real time.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Manual air and site surveys are slow. A self-driving monitor collects geotagged data continuously.
+## Problem
 
-## How it works
+Manual air-quality and site surveys are slow and cover only static spots, leaving spatial pollution spikes across a yard or facility unmapped.
 
-1. ESP32-CAM drives, avoids obstacles, and captures frames.
-2. MQ-135 measures air quality while Neo-6M GPS tags each sample.
-3. Telemetry streams back for live mapping.
+Environmental monitoring teams and robotics builders who need continuous, geotagged air and visual telemetry from a self-navigating rover.
 
-## Tech stack
+## What I built
 
-- ESP32-CAM, GPS Neo-6M, MQ-135
-- Motor drivers, avoidance logic
+An autonomous sensing rover combining obstacle avoidance, air-quality measurement, GPS tagging, and live telemetry streaming.
 
-## Key features
+- Autonomous patrol loop using motor drivers and obstacle-avoidance logic to navigate without manual steering.
+- Synchronized sensing combining `MQ-135` air-quality readings, `Neo-6M` GPS coordinates, and `ESP32-CAM` photo captures.
+- Live telemetry stream backing spatial air-quality mapping.
 
-- Autonomous patrol loop
-- Photo plus air plus location logging
-- Field-ready sensing pack
+## Architecture & implementation
+
+- **Mobility & Vision** · `ESP32-CAM` drives the patrol and obstacle-avoidance loop through motor drivers while capturing visual frames.
+- **Geotagged Telemetry** · `MQ-135` gas readings are paired with `Neo-6M` GPS fixes and streamed back for live mapping.
+
+## Challenges & tradeoffs
+
+- **Compact compute vs. rich sensing** · Running navigation, camera capture, GPS parsing, and gas sampling on one `ESP32-CAM` board keeps BOM low and field-ready, requiring tight loop scheduling so telemetry stays current.
+- **Static points vs. mobile coverage** · Coupling avoidance logic with `Neo-6M` tags turns a single sensor node into a continuous spatial survey tool.
+
+## Stack
+
+- **Controller & Sensors** · ESP32-CAM, Neo-6M GPS, MQ-135 air-quality sensor
+- **Actuation** · Motor drivers, obstacle-avoidance firmware

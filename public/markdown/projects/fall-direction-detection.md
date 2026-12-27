@@ -1,24 +1,34 @@
 # Fall Direction Detection
 
-Wearable safety net that knows not just that someone fell, but which way.
+Run an on-device TinyML classifier on ESP32 IMU data to detect falls with low latency and classify forward, back, left, or right impact direction.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-Fall alerts without direction slow down care. Direction tells responders what injury to expect.
+## Problem
 
-## How it works
+Generic fall alerts tell caregivers that a fall occurred but not the direction of impact, delaying triage for likely head, hip, or wrist injuries.
 
-1. ESP32 streams accelerometer and gyroscope data.
-2. TinyML model detects fall events on-device.
-3. Classifier outputs forward, back, left, or right and triggers an IoT alert.
+Caregivers and elderly-safety teams who need low-latency, direction-aware wearable fall notifications.
 
-## Tech stack
+## What I built
 
-- ESP32 + IMU, TinyML classifier
-- Python training pipeline, IoT alerts
+A wearable ESP32 + IMU safety prototype running TinyML inference directly on the microcontroller.
 
-## Key features
+- Continuous accelerometer and gyroscope sampling on an ESP32 wearable node.
+- Python model-training pipeline producing a compact TinyML fall-direction classifier.
+- On-device classification distinguishing `forward`, `back`, `left`, and `right` falls with instant IoT alert dispatch.
 
-- On-device low-latency inference
-- Direction-aware notifications
-- Tuned for elderly monitoring
+## Architecture & implementation
+
+- **Edge Hardware** · ESP32 wired to an IMU sensor sampling motion axes continuously at the edge.
+- **Training & Inference** · Python training pipeline prepares the TinyML model deployed to ESP32 for local inference, sending direction-tagged IoT alerts when a fall triggers.
+
+## Challenges & tradeoffs
+
+- **Cloud latency vs. on-device TinyML** · Streaming raw IMU frames to a server drains battery and stalls when Wi-Fi drops; running TinyML directly on the ESP32 keeps detection local and fast.
+- **Daily motion vs. true falls** · Distinguishing sharp sitting or bending from directional falls requires tuning the training window and axis features around impact direction.
+
+## Stack
+
+- **Edge & Firmware** · ESP32, IMU (accelerometer + gyroscope), TinyML
+- **Training & Alerts** · Python training pipeline, IoT alert triggers

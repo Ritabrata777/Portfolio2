@@ -1,25 +1,36 @@
 # NAFNet-SR
 
-Restoration pipeline that rescues noisy, blurry semiconductor microscope images.
+Jointly denoise, deblur, and `4x` super-resolve semiconductor SEM micrographs without paired clean ground-truth scans, achieving `34.30 dB` PSNR.
 
-## Problem it solves
+[GitHub](https://github.com/Ritabrata777)
 
-SEM frames blur and grain at high throughput. Re-scanning is costly. NAFNet-SR cleans and upscales what you already have.
+## Problem
 
-## How it works
+High-throughput scanning electron microscope (SEM) imaging introduces blur and sensor grain, while re-scanning wafers at higher dwell times slows inspection.
 
-1. On-the-fly pipeline synthesizes blur, noise, and downsampling for training.
-2. NAFNet learns denoising, deblurring, and 4x super-resolution jointly with Charbonnier loss and AMP.
-3. Gradio app takes an upload and returns a restored frame with side-by-side compare.
+Semiconductor fab and metrology engineers (built for KLA Hackathon `INCUBIT-KLA-PS01`) who need cleaner, higher-resolution micrographs from existing captures.
 
-## Tech stack
+## What I built
 
-- Python, PyTorch CUDA, NAFNet
-- OpenCV, NumPy, Pillow, Gradio
+An end-to-end restoration pipeline and interactive Gradio tool trained with on-the-fly synthetic degradation.
 
-## Key features
+- On-the-fly degradation generator synthesizing blur, noise, and downsampling during training so paired clean captures are not required.
+- NAFNet architecture trained jointly for denoising, deblurring, and `4x` super-resolution using Charbonnier loss and Automatic Mixed Precision (AMP).
+- Gradio web interface accepting an uploaded SEM frame and displaying the restored image with a side-by-side comparison.
+- Measured restoration quality reaching `34.30 dB` PSNR against a `30.57 dB` bicubic baseline.
 
-- 34.30 dB PSNR vs 30.57 bicubic baseline
-- Self-training without paired clean data
-- One-click demo for fab engineers
-- KLA Hackathon INCUBIT-KLA-PS01
+## Architecture & implementation
+
+- **Model & Training** · PyTorch with CUDA and AMP trains NAFNet with Charbonnier loss for stable convergence across fine edge structures.
+- **Data Pipeline** · OpenCV, NumPy, and Pillow synthesize realistic blur/noise/downsampling pairs dynamically during training.
+- **Interface** · Gradio app exposes single-click upload and visual side-by-side inspection for fab engineers.
+
+## Challenges & tradeoffs
+
+- **Lack of paired clean SEM scans** · Capturing perfectly aligned clean/noisy wafer pairs is impractical; generating synthetic degradations on the fly avoids dataset memorization while teaching the model to invert realistic noise and blur.
+- **Sharpness vs. hallucination** · GAN losses can invent fake wafer features; training NAFNet with Charbonnier loss prioritizes faithful structural recovery (`34.30 dB` PSNR) over synthetic texture.
+
+## Stack
+
+- **ML & Training** · Python, PyTorch (CUDA, AMP), NAFNet, Charbonnier loss
+- **Imaging & UI** · OpenCV, NumPy, Pillow, Gradio

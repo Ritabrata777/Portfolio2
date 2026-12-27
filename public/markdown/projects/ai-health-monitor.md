@@ -1,21 +1,29 @@
 # AI-Powered Health Monitor (AURA)
 
-Assistive health platform built as AURA Smart Glasses for visually impaired and daily-assistance users. Source lives in `aur/` on desktop.
+Assistive smart-glasses and health-monitoring platform linking Raspberry Pi 5 / ESP32-S3 wearables to a FastAPI WebSocket backend and Next.js 15 dashboards.
 
-## Tech Stack
+[GitHub](https://github.com/Ritabrata777)
 
-- Next.js 15 control center + caregiver dashboard (`aur/frontend`)
-- FastAPI backend with JWT, WebSockets, MongoDB Atlas, Gemini hooks (`aur/backend`)
-- Raspberry Pi 5 device-agent for camera, mic, GPS, SOS, buzzer, vibration (`aur/device-agent`)
-- ESP32-S3 migration path for firmware (Wi-Fi, register, telemetry, SOS)
+## Problem
 
-## What it does
+Visually impaired users and people needing continuous assistive monitoring often rely on disconnected single-purpose wearables without unified caregiver alerts or live location context.
 
-Glasses understand surroundings, detect objects, track location, send SOS alerts, and show live updates on user, caregiver, and admin dashboards. If Atlas, Gemini, Maps, or hardware are missing, it keeps running on polished simulation fallbacks for demos.
+Users, caregivers, and administrators who need real-time surroundings awareness, vital/telemetry tracking, and one-press SOS alerts across hardware and web dashboards.
 
-Flow: glasses hardware -> Pi agent or ESP32-S3 firmware -> FastAPI ingest (`/device/register`, `/device/telemetry`, `/alerts/create`) -> store and WebSocket broadcast -> dashboards.
+## What I built
 
-## Pin diagram (`pins.txt` on desktop)
+A full-stack wearable assistive system spanning device agent/firmware, FastAPI ingestion, and role-based Next.js dashboards (source in `aur/`).
+
+- Raspberry Pi 5 device-agent (`aur/device-agent`) handling camera, microphone, GPS, SOS button, buzzer, and haptic vibration.
+- FastAPI backend (`aur/backend`) exposing `/device/register`, `/device/telemetry`, and `/alerts/create` with JWT auth, MongoDB Atlas, Gemini hooks, and WebSocket broadcasts.
+- Next.js 15 control center (`aur/frontend`) with dedicated user, caregiver, and admin views for live tracking and SOS handling.
+- Polished simulation fallbacks whenever MongoDB Atlas, Gemini, Maps, or physical hardware are unavailable during demos.
+
+## Architecture & implementation
+
+- **Telemetry Flow** · Glasses hardware (`Pi agent` today, `ESP32-S3` firmware path) sends registration, `4-5s` telemetry, and SOS alerts to FastAPI, which persists state and broadcasts live updates over WebSocket.
+- **Hardware & ESP32 Migration (`aur/yup.md`)** · ESP32-S3 migration stages Wi-Fi registration, `4-5s` telemetry, SOS (`GPIO4`), buzzer (`GPIO5`), vibration (`GPIO6`), and UART GPS before layering camera/AI in phase two.
+- **Pin Mapping (`pins.txt`)** · Core ESP32 prototype wiring for OLED (`GPIO21`/`GPIO22`), MAX30102 (`GPIO21`/`GPIO22`/`GPIO34`), MLX90614 (`GPIO21`/`GPIO22`), AD8232 ECG (`GPIO36`), piezo (`GPIO17`), buttons (`GPIO32`/`GPIO33`), and buzzer (`GPIO13`).
 
 | Function | ESP32 pin |
 |---|---:|
@@ -35,10 +43,13 @@ Flow: glasses hardware -> Pi agent or ESP32-S3 firmware -> FastAPI ingest (`/dev
 | 3.3 V supply | 3V3 |
 | Ground | GND |
 
-ESP32-S3 migration plan (`aur/yup.md`): SOS -> GPIO4, buzzer -> GPIO5, vibration -> GPIO6, GPS over UART, then camera/AI in phase two. First stabilize register, telemetry every 4-5s, SOS, and live dashboard before adding camera.
+## Challenges & tradeoffs
 
-## Key points
+- **Pi 5 capability vs. ESP32-S3 power** · Raspberry Pi 5 handles camera and local AI easily in prototypes, whereas migrating to ESP32-S3 prioritizes battery life and compact form factor by stabilizing telemetry and SOS before camera streaming.
+- **Demo reliability without hardware/keys** · Hardware or external API outages break live evaluations; keeping deterministic simulation fallbacks keeps user, caregiver, and admin dashboards testable anywhere.
 
-- Full system: frontend, backend, and device firmware, not just a device
-- Demo accounts: user, caregiver, admin with live tracking and SOS
-- Pi agent today, ESP32-S3 firmware as the hardware path forward
+## Stack
+
+- **Frontend** · Next.js 15, WebSockets
+- **Backend** · FastAPI, JWT, MongoDB Atlas, Gemini hooks
+- **Hardware** · Raspberry Pi 5 (`aur/device-agent`), ESP32 / ESP32-S3, MAX30102, MLX90614, AD8232, GPS, OLED

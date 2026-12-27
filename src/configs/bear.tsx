@@ -168,6 +168,38 @@ const bear: BearData[] = [
         icon: "i-carbon:code",
         excerpt: "IQ/WAV signal intelligence.",
         link: "https://github.com/Ritabrata777"
+      },
+      {
+        id: "sw-brain-ai",
+        title: "Brain.ai",
+        file: "markdown/projects/brain-ai.md",
+        icon: "i-carbon:code",
+        excerpt: "Shared memory for coding agents.",
+        link: "https://github.com/Ritabrata777/Brain.ai"
+      },
+      {
+        id: "sw-better-tab",
+        title: "BetterTab",
+        file: "markdown/projects/better-tab.md",
+        icon: "i-carbon:code",
+        excerpt: "Calm Manifest V3 new-tab extension.",
+        link: "https://github.com/Ritabrata777/Better-Tab"
+      },
+      {
+        id: "sw-koto-holo",
+        title: "Koto Holo",
+        file: "markdown/projects/koto-holo.md",
+        icon: "i-carbon:code",
+        excerpt: "Paise-exact UPI expense splitter.",
+        link: "https://github.com/Ritabrata777/koto-holo-app"
+      },
+      {
+        id: "sw-civic-lens-apk",
+        title: "CivicLens APK",
+        file: "markdown/projects/civic-lens-apk.md",
+        icon: "i-carbon:code",
+        excerpt: "Android mobile app for CivicLens.",
+        link: "https://github.com/Ritabrata777/Civic-Lens-apk"
       }
     ]
   },
@@ -239,6 +271,77 @@ const bear: BearData[] = [
         icon: "i-tabler:cpu",
         excerpt: "Rail track monitoring MVP.",
         link: "https://github.com/Ritabrata777"
+      },
+      {
+        id: "em-kimo",
+        title: "Kimo",
+        file: "markdown/projects/kimo.md",
+        icon: "i-tabler:cpu",
+        excerpt: "ESP32-S3 pocket music player.",
+        link: "https://github.com/Ritabrata777/Kimo"
+      },
+      {
+        id: "em-riffvora",
+        title: "RIFFVORA",
+        file: "markdown/projects/riffvora.md",
+        icon: "i-tabler:cpu",
+        excerpt: "Analog distortion + PT2399 delay PCB.",
+        link: "https://github.com/Ritabrata777/RIFFVORA"
+      },
+      {
+        id: "em-async-fifo",
+        title: "Async FIFO CDC",
+        file: "markdown/projects/async-fifo-cdc.md",
+        icon: "i-tabler:cpu",
+        excerpt: "Dual-clock Gray-code Verilog FIFO.",
+        link: "https://github.com/Ritabrata777/Async-FIFO-CDC"
+      },
+      {
+        id: "em-systolic-array",
+        title: "4×4 INT8 Systolic Array",
+        file: "markdown/projects/systolic-array-4x4.md",
+        icon: "i-tabler:cpu",
+        excerpt: "Output-stationary Verilog matrix MAC.",
+        link: "https://github.com/Ritabrata777/4x4-INT8-Systolic-Array"
+      },
+      {
+        id: "em-alu-8bit",
+        title: "8-Bit Combinational ALU",
+        file: "markdown/projects/alu-8bit.md",
+        icon: "i-tabler:cpu",
+        excerpt: "Latch-free 8-op Verilog-2001 ALU.",
+        link: "https://github.com/Ritabrata777/8-Bit-Combinational-ALU-"
+      },
+      {
+        id: "em-nbit-adder",
+        title: "N-Bit Adder/Subtractor",
+        file: "markdown/projects/nbit-adder-subtractor.md",
+        icon: "i-tabler:cpu",
+        excerpt: "Parameterized 4/8/16/32-bit RTL.",
+        link: "https://github.com/Ritabrata777/Parameterized-N-Bit-Adder-Subtractor"
+      },
+      {
+        id: "em-full-adder",
+        title: "1-Bit Full Adder",
+        file: "markdown/projects/full-adder-verilog.md",
+        icon: "i-tabler:cpu",
+        excerpt: "Dataflow & gate-level Verilog RTL.",
+        link: "https://github.com/Ritabrata777/full-adder-verilog"
+      }
+    ]
+  },
+  {
+    id: "research",
+    title: "Research",
+    icon: "i-ri:flask-fill",
+    md: [
+      {
+        id: "rs-can-u-hear-me",
+        title: "can u hear me?",
+        file: "markdown/projects/can-u-hear-me.md",
+        icon: "i-ri:flask-fill",
+        excerpt: "Protocol CUHM 0.1 · 50 ms temporal summary & carrier disclosure study.",
+        link: "https://github.com/Ritabrata777/Can-u-hear-me-"
       }
     ]
   },

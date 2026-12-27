@@ -26,6 +26,37 @@ function snapshot(panel: HTMLElement, box: DOMRect) {
     if (!clone) return;
     if (node instanceof HTMLInputElement) clone.setAttribute("value", node.value);
     if (node instanceof HTMLTextAreaElement) clone.textContent = node.value;
+    if (node instanceof HTMLVideoElement) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width && rect.height && node.readyState >= 2 && node.videoWidth > 0) {
+        try {
+          const frameCanvas = doc.createElement("canvas");
+          frameCanvas.width = node.videoWidth;
+          frameCanvas.height = node.videoHeight;
+          const frameCtx = frameCanvas.getContext("2d");
+          if (frameCtx) {
+            frameCtx.drawImage(node, 0, 0, frameCanvas.width, frameCanvas.height);
+            const frameImg = doc.createElement("img");
+            frameImg.src = frameCanvas.toDataURL("image/jpeg", 0.85);
+            const cs = getComputedStyle(node);
+            Object.assign(frameImg.style, {
+              width: rect.width + "px",
+              height: rect.height + "px",
+              objectFit: cs.objectFit || "cover",
+              transform: cs.transform === "none" ? "" : cs.transform
+            });
+            clone.replaceWith(frameImg);
+            return;
+          }
+        } catch {
+          // Keep placeholder if video frame cannot be read.
+        }
+      }
+      clone.style.width = rect.width + "px";
+      clone.style.height = rect.height + "px";
+      clone.style.visibility = "hidden";
+      return;
+    }
     if (node instanceof HTMLImageElement) {
       const src = node.currentSrc || node.src;
       const rect = node.getBoundingClientRect();
@@ -116,7 +147,7 @@ export function fly(
   done: () => void,
   fallback: () => Transition
 ): Transition {
-  if (panel.querySelector("iframe,video,canvas,object,embed") || !window.SVGForeignObjectElement) {
+  if (panel.querySelector("iframe,canvas,object,embed") || !window.SVGForeignObjectElement) {
     return fallback();
   }
 

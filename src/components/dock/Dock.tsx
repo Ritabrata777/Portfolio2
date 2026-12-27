@@ -6,6 +6,9 @@ interface DockProps {
   showApps: {
     [key: string]: boolean;
   };
+  minimizedApps?: {
+    [key: string]: boolean;
+  };
   showLaunchpad: boolean;
   toggleLaunchpad: (target: boolean) => void;
   hide: boolean;
@@ -14,6 +17,7 @@ interface DockProps {
 export default function Dock({
   open,
   showApps,
+  minimizedApps = {},
   showLaunchpad,
   toggleLaunchpad,
   hide
@@ -62,6 +66,7 @@ export default function Dock({
             desktop={app.desktop}
             openApp={openApp}
             isOpen={app.desktop && showApps[app.id]}
+            isMinimized={Boolean(app.desktop && minimizedApps[app.id])}
             link={app.link}
             dockSize={dockSize}
             dockMag={dockMag}

@@ -128,16 +128,21 @@ export default function Desktop(props: MacActions) {
   const setAppMax = (id: string, target?: boolean): void => {
     setState((previous) => {
       const phase = previous.appPhases[id];
-      if (phase === "closing" || phase === "minimizing" || phase === "restoring") {
+      if (!phase || phase === "closing" || phase === "minimizing" || phase === "restoring") {
         return previous;
       }
       const nextValue = target === undefined ? !previous.maxApps[id] : target;
+      if (nextValue === Boolean(previous.maxApps[id])) return previous;
       const maxApps = { ...previous.maxApps, [id]: nextValue };
       const hideDockAndTopbar = Object.keys(maxApps).some(
         (appId) => Boolean(previous.appPhases[appId]) && maxApps[appId]
       );
       return {
         ...previous,
+        appPhases: {
+          ...previous.appPhases,
+          [id]: isCompactScreen() ? phase : "maximizing"
+        },
         maxApps,
         hideDockAndTopbar
       };
@@ -184,7 +189,7 @@ export default function Desktop(props: MacActions) {
           appPhases: { ...previous.appPhases, [id]: "minimized" }
         };
       }
-      if (expectedPhase === "opening" || expectedPhase === "restoring") {
+      if (expectedPhase === "opening" || expectedPhase === "restoring" || expectedPhase === "maximizing") {
         return {
           ...previous,
           appPhases: { ...previous.appPhases, [id]: "open" }
@@ -241,6 +246,11 @@ export default function Desktop(props: MacActions) {
 
   const showApps = apps.reduce<{ [key: string]: boolean }>((acc, app) => {
     acc[app.id] = Boolean(state.appPhases[app.id]);
+    return acc;
+  }, {});
+
+  const minimizedApps = apps.reduce<{ [key: string]: boolean }>((acc, app) => {
+    acc[app.id] = state.appPhases[app.id] === "minimized";
     return acc;
   }, {});
 
@@ -349,6 +359,7 @@ export default function Desktop(props: MacActions) {
       <Dock
         open={openApp}
         showApps={showApps}
+        minimizedApps={minimizedApps}
         showLaunchpad={state.showLaunchpad}
         toggleLaunchpad={toggleLaunchpad}
         hide={state.hideDockAndTopbar}

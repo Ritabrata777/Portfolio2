@@ -1,9 +1,17 @@
+import { lazy } from "react";
 import { appBarHeight } from "~/utils";
 import type { AppsData } from "~/types";
-import Certificates from "~/components/apps/Certificates";
-import GitHub from "~/components/apps/GitHub";
-import SoundPad from "~/components/apps/SoundPad";
 import { soundPad } from "./launchpad";
+
+const Bear = lazy(() => import("~/components/apps/Bear"));
+const Typora = lazy(() => import("~/components/apps/Typora"));
+const Safari = lazy(() => import("~/components/apps/Safari"));
+const VSCode = lazy(() => import("~/components/apps/VSCode"));
+const FaceTime = lazy(() => import("~/components/apps/FaceTime"));
+const Terminal = lazy(() => import("~/components/apps/Terminal"));
+const Certificates = lazy(() => import("~/components/apps/Certificates"));
+const SoundPad = lazy(() => import("~/components/apps/SoundPad"));
+const GitHub = lazy(() => import("~/components/apps/GitHub"));
 
 const apps: AppsData[] = [
   {

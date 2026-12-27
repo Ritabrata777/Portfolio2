@@ -1,16 +1,18 @@
-import { useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef } from "react";
 import { motion, type Transition, type WindowPhase } from "~/utils/motion";
 import { fly } from "~/utils/genie";
 
 export function useWindowMotion(
   id: string,
   phase: WindowPhase,
+  max: boolean,
   z: number,
   mobile: boolean,
   onPhaseEnd: (id: string, phase: WindowPhase) => void
 ) {
   const running = useRef<Transition | null>(null);
   const bounce = useRef<Animation | null>(null);
+  const beforeRect = useRef<DOMRect | null>(null);
 
   useLayoutEffect(() => {
     running.current?.setLayer?.(z);
@@ -29,6 +31,7 @@ export function useWindowMotion(
     const prior = running.current;
 
     if (phase === "open" || phase === "minimized") {
+      beforeRect.current = null;
       if (el) el.inert = false;
       prior?.dispose();
       running.current = null;
@@ -36,6 +39,7 @@ export function useWindowMotion(
     }
 
     if (!el) {
+      beforeRect.current = null;
       onPhaseEnd(id, phase);
       return;
     }
@@ -62,11 +66,14 @@ export function useWindowMotion(
     };
 
     if (phase === "restoring" && prior?.reverse && !media.matches) {
+      beforeRect.current = null;
       prior.reverse(done);
     } else {
       const priorComputed = prior ? getComputedStyle(el) : null;
       const fromTransform = priorComputed?.transform;
       const fromOpacity = priorComputed?.opacity ?? "1";
+      const capturedRect = beforeRect.current;
+      beforeRect.current = null;
 
       prior?.dispose();
       running.current = null;
@@ -133,6 +140,31 @@ export function useWindowMotion(
           running.current = tween([startFrame, endFrame], motion.open);
           break;
         }
+        case "maximizing": {
+          if (!capturedRect) {
+            done();
+            break;
+          }
+          const box = el.getBoundingClientRect();
+          if (!box.width || !box.height) {
+            done();
+            break;
+          }
+          const dx = capturedRect.x + capturedRect.width / 2 - (box.x + box.width / 2);
+          const dy = capturedRect.y + capturedRect.height / 2 - (box.y + box.height / 2);
+          const sx = capturedRect.width / box.width;
+          const sy = capturedRect.height / box.height;
+          const startFrame: Keyframe = {
+            transform: `${baseTransform} translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`.trim(),
+            opacity: 1
+          };
+          const endFrame: Keyframe = {
+            transform: `${baseTransform} translate(0px, 0px) scale(1, 1)`.trim(),
+            opacity: 1
+          };
+          running.current = tween([startFrame, endFrame], motion.maximize);
+          break;
+        }
         case "closing": {
           const startFrame: Keyframe = prior
             ? { transform: currentTransform, opacity: fromOpacity }
@@ -197,5 +229,9 @@ export function useWindowMotion(
       window.removeEventListener("resize", done);
       media.removeEventListener("change", done);
     };
-  }, [id, phase, mobile, onPhaseEnd]);
+  }, [id, phase, max, mobile, onPhaseEnd]);
+
+  return useCallback(() => {
+    beforeRect.current = document.getElementById(`window-${id}`)?.getBoundingClientRect() ?? null;
+  }, [id]);
 }

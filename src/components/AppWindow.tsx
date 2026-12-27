@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { Rnd } from "react-rnd";
 import { minMarginX, minMarginY, appBarHeight } from "~/utils";
 import type { WindowPhase } from "~/utils/motion";
@@ -139,7 +139,13 @@ const Window = (props: WindowProps) => {
     });
   }, [winWidth, winHeight]);
 
-  useWindowMotion(id, phase, props.z, mobile, onPhaseEnd);
+  const measureBeforeZoom = useWindowMotion(id, phase, props.max, props.z, mobile, onPhaseEnd);
+
+  const toggleMaximize = () => {
+    if (disableMax || inert) return;
+    if (!mobile) measureBeforeZoom();
+    props.setMax(id);
+  };
 
   const round = props.max ? "rounded-none" : "rounded-lg";
   const minimized = isMin ? "opacity-0 invisible pointer-events-none" : "";
@@ -151,6 +157,11 @@ const Window = (props: WindowProps) => {
   const children = React.cloneElement(props.children as React.ReactElement, {
     width: width
   });
+  const body = (
+    <Suspense fallback={<div className="size-full flex-center text-sm text-c-500">Loading…</div>}>
+      {children}
+    </Suspense>
+  );
 
   if (mobile) {
     return (
@@ -168,7 +179,7 @@ const Window = (props: WindowProps) => {
           <span className="truncate font-semibold">{props.title}</span>
           <button type="button" aria-label={`Minimize ${props.title}`} onClick={(e) => { e.stopPropagation(); if (!inert) props.setMin(props.id); }}>−</button>
         </div>
-        <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
+        <div className="min-h-0 flex-1 overflow-hidden">{body}</div>
       </section>
     );
   }
@@ -227,19 +238,19 @@ const Window = (props: WindowProps) => {
     >
       <div
         className="window-bar relative h-6 text-center bg-c-200"
-        onDoubleClick={() => !disableMax && !inert && props.setMax(props.id)}
+        onDoubleClick={toggleMaximize}
       >
         <TrafficLights
           id={props.id}
           max={props.max}
           aspectRatio={props.aspectRatio}
-          setMax={props.setMax}
+          setMax={() => toggleMaximize()}
           setMin={props.setMin}
           close={props.close}
         />
         <span className="font-semibold text-c-700">{props.title}</span>
       </div>
-      <div className="innner-window w-full overflow-y-hidden">{children}</div>
+      <div className="innner-window w-full overflow-y-hidden">{body}</div>
     </Rnd>
   );
 };

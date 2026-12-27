@@ -72,6 +72,7 @@ interface DockItemProps {
   desktop: boolean;
   openApp: (id: string) => void;
   isOpen: boolean;
+  isMinimized?: boolean;
   link?: string;
   dockSize: number;
   dockMag: number;
@@ -85,6 +86,7 @@ export default function DockItem({
   desktop,
   openApp,
   isOpen,
+  isMinimized = false,
   link,
   dockSize,
   dockMag
@@ -96,6 +98,7 @@ export default function DockItem({
   return (
     <li
       id={`dock-${id}`}
+      data-minimized={isMinimized ? "true" : undefined}
       className="relative flex shrink-0 flex-col justify-end mb-1"
     >
       <p
@@ -103,7 +106,7 @@ export default function DockItem({
         p="x-3 y-1"
         text="sm c-black"
       >
-        {title}
+        {isMinimized ? `Restore ${title}` : title}
       </p>
       {link ? (
         <a href={link} target="_blank" rel="noreferrer">
@@ -117,7 +120,11 @@ export default function DockItem({
           />
         </a>
       ) : (
-        <button type="button" aria-label={`Open ${title}`} onClick={() => openApp(id)}>
+        <button
+          type="button"
+          aria-label={isMinimized ? `Restore ${title}` : `Open ${title}`}
+          onClick={() => openApp(id)}
+        >
         <motion.img
           ref={imgRef}
           src={img}
@@ -130,7 +137,11 @@ export default function DockItem({
         </button>
       )}
       <div
-        className={`size-1 mx-auto rounded-full bg-c-800 ${isOpen ? "" : "invisible"}`}
+        className={`mx-auto rounded-full ${
+          isMinimized
+            ? "size-1.5 border border-c-800 bg-transparent"
+            : `size-1 bg-c-800 ${isOpen ? "" : "invisible"}`
+        }`}
       />
     </li>
   );

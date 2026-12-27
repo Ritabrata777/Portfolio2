@@ -4,6 +4,7 @@ export type WindowPhase =
   | "minimizing"
   | "minimized"
   | "restoring"
+  | "maximizing"
   | "closing";
 
 export type Transition = {
@@ -15,6 +16,7 @@ export type Transition = {
 export const motion = {
   open: 240,
   close: 280,
+  maximize: 300,
   genie: 450,
   fallback: 275,
   bend: 1,

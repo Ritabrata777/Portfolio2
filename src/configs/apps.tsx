@@ -1,17 +1,67 @@
-import { lazy } from "react";
+import React, { lazy } from "react";
 import { appBarHeight } from "~/utils";
 import type { AppsData } from "~/types";
 import { soundPad } from "./launchpad";
 
-const Bear = lazy(() => import("~/components/apps/Bear"));
-const Typora = lazy(() => import("~/components/apps/Typora"));
-const Safari = lazy(() => import("~/components/apps/Safari"));
-const VSCode = lazy(() => import("~/components/apps/VSCode"));
-const FaceTime = lazy(() => import("~/components/apps/FaceTime"));
-const Terminal = lazy(() => import("~/components/apps/Terminal"));
-const Certificates = lazy(() => import("~/components/apps/Certificates"));
-const SoundPad = lazy(() => import("~/components/apps/SoundPad"));
-const GitHub = lazy(() => import("~/components/apps/GitHub"));
+function preloadableLazy<T extends React.ComponentType<any>>(
+  loader: () => Promise<{ default: T }>
+) {
+  let Loaded: T | null = null;
+  let promise: Promise<{ default: T }> | null = null;
+  const load = () => {
+    if (!promise) {
+      promise = loader().then((mod) => {
+        Loaded = mod.default;
+        return mod;
+      });
+    }
+    return promise;
+  };
+  const LazyComp = lazy(load);
+  const Component = (props: React.ComponentProps<T>) =>
+    Loaded ? <Loaded {...props} /> : <LazyComp {...props} />;
+  return { Component, preload: load };
+}
+
+const bearApp = preloadableLazy(() => import("~/components/apps/Bear"));
+const typoraApp = preloadableLazy(() => import("~/components/apps/Typora"));
+const safariApp = preloadableLazy(() => import("~/components/apps/Safari"));
+const vscodeApp = preloadableLazy(() => import("~/components/apps/VSCode"));
+const facetimeApp = preloadableLazy(() => import("~/components/apps/FaceTime"));
+const terminalApp = preloadableLazy(() => import("~/components/apps/Terminal"));
+const certificatesApp = preloadableLazy(() => import("~/components/apps/Certificates"));
+const soundPadApp = preloadableLazy(() => import("~/components/apps/SoundPad"));
+const githubApp = preloadableLazy(() => import("~/components/apps/GitHub"));
+
+const appPreloaders = [
+  bearApp.preload,
+  typoraApp.preload,
+  safariApp.preload,
+  vscodeApp.preload,
+  facetimeApp.preload,
+  terminalApp.preload,
+  certificatesApp.preload,
+  soundPadApp.preload,
+  githubApp.preload
+];
+
+let appsPreloaded = false;
+
+export function preloadAllApps(): void {
+  if (appsPreloaded) return;
+  appsPreloaded = true;
+  void Promise.allSettled(appPreloaders.map((load) => load()));
+}
+
+const Bear = bearApp.Component;
+const Typora = typoraApp.Component;
+const Safari = safariApp.Component;
+const VSCode = vscodeApp.Component;
+const FaceTime = facetimeApp.Component;
+const Terminal = terminalApp.Component;
+const Certificates = certificatesApp.Component;
+const SoundPad = soundPadApp.Component;
+const GitHub = githubApp.Component;
 
 const apps: AppsData[] = [
   {

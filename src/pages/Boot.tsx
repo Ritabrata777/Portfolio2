@@ -1,3 +1,5 @@
+import { preloadPortfolio } from "~/utils/preload";
+
 interface BootProps {
   restart: boolean;
   sleep: boolean;
@@ -16,6 +18,10 @@ export default function Boot({ restart, sleep, autoStart, onFinish, setBooting }
   useEffect(() => {
     if ((restart || autoStart) && !sleep) setLoading(true);
   }, [restart, sleep, autoStart]);
+
+  useEffect(() => {
+    if (loading) preloadPortfolio();
+  }, [loading]);
 
   useInterval(
     () => {

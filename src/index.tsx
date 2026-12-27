@@ -1,9 +1,9 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 
-import Desktop from "~/pages/Desktop";
-import Login from "~/pages/Login";
 import Boot from "~/pages/Boot";
+const Desktop = lazy(() => import("~/pages/Desktop"));
+const Login = lazy(() => import("~/pages/Login"));
 
 import "@unocss/reset/tailwind.css";
 import "uno.css";
@@ -56,21 +56,25 @@ export default function App() {
     );
   } else if (login) {
     return (
-      <Desktop
-        setLogin={setLogin}
-        shutMac={shutMac}
-        sleepMac={sleepMac}
-        restartMac={restartMac}
-      />
+      <Suspense fallback={<div className="size-full bg-black" />}>
+        <Desktop
+          setLogin={setLogin}
+          shutMac={shutMac}
+          sleepMac={sleepMac}
+          restartMac={restartMac}
+        />
+      </Suspense>
     );
   } else {
     return (
-      <Login
-        setLogin={setLogin}
-        shutMac={shutMac}
-        sleepMac={sleepMac}
-        restartMac={restartMac}
-      />
+      <Suspense fallback={<div className="size-full bg-black" />}>
+        <Login
+          setLogin={setLogin}
+          shutMac={shutMac}
+          sleepMac={sleepMac}
+          restartMac={restartMac}
+        />
+      </Suspense>
     );
   }
 }

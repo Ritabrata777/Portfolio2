@@ -2,7 +2,7 @@
 
 Triage citizen complaints with duplicate and visual violation detection, then anchor every official status update and Proof-of-Fix on-chain.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/Civic-Lens-) · [Live Demo](https://civic-lens-beige.vercel.app)
 
 ## Problem
 

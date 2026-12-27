@@ -1,4 +1,4 @@
-var h=Object.defineProperty;var m=(o,l,e)=>l in o?h(o,l,{enumerable:!0,configurable:!0,writable:!0,value:e}):o[l]=e;var s=(o,l,e)=>m(o,typeof l!="symbol"?l+"":l,e);import{j as t,R as f}from"./index-enbFEOxO.js";const i=o=>t.jsx("div",{className:"py-1 whitespace-pre-line",children:o}),d=[{id:"readme",title:"readme.txt",type:"file",content:i(`Welcome to Ritabrata's portfolio workspace.
+var h=Object.defineProperty;var m=(o,l,e)=>l in o?h(o,l,{enumerable:!0,configurable:!0,writable:!0,value:e}):o[l]=e;var s=(o,l,e)=>m(o,typeof l!="symbol"?l+"":l,e);import{j as t,R as f}from"./index-DF_ZJsXu.js";const i=o=>t.jsx("div",{className:"py-1 whitespace-pre-line",children:o}),d=[{id:"readme",title:"readme.txt",type:"file",content:i(`Welcome to Ritabrata's portfolio workspace.
 
 Use ls, cd <folder>, cat <file>, clear, and help to explore.`)},{id:"about",title:"about",type:"folder",children:[{id:"about-bio",title:"bio.txt",type:"file",content:i("Ritabrata Majumdar is an Electronics and Communication Engineering undergraduate at Heritage Institute of Technology, Kolkata.")},{id:"about-focus",title:"focus.txt",type:"file",content:i(`Primary focus:
 - Blockchain applications

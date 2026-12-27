@@ -2,7 +2,7 @@
 
 Upload regional study PDFs, links, images, MCQs, or videos, enrich metadata with Gemini, moderate submissions, and serve a personalized learning feed.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/Freducation)
 
 ## Problem
 

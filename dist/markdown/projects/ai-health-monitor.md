@@ -2,7 +2,7 @@
 
 Assistive smart-glasses and health-monitoring platform linking Raspberry Pi 5 / ESP32-S3 wearables to a FastAPI WebSocket backend and Next.js 15 dashboards.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/AURA) · [Mobile App](https://github.com/Ritabrata777/AURA-MOBILE)
 
 ## Problem
 

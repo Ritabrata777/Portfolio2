@@ -2,7 +2,7 @@
 
 Encrypt ESP32 readings with hardware TRNG one-time pads (`mod-257`) and HMAC-SHA256 tags, then verify and plot live telemetry over FastAPI WebSockets.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/HaloTrace)
 
 ## Problem
 

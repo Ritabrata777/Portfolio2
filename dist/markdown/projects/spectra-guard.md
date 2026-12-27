@@ -2,7 +2,7 @@
 
 Simulate free-space optical link disturbances, estimate pointing error with an EKF, drive a PID gimbal loop, and stream live telemetry to a web console.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/Spectra-Guard)
 
 ## Problem
 

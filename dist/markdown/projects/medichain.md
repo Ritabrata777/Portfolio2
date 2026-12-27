@@ -2,7 +2,7 @@
 
 Log telemedicine record uploads, grants, and reads on-chain so patients and doctors share one auditable access trail.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/MediChain-main) · [Aptos Variant](https://github.com/Ritabrata777/Medi-Chain-Aptos)
 
 ## Problem
 

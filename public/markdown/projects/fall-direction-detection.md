@@ -2,7 +2,7 @@
 
 Run an on-device TinyML classifier on ESP32 IMU data to detect falls with low latency and classify forward, back, left, or right impact direction.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/Fall-Detection-Machine-Learning)
 
 ## Problem
 

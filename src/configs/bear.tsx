@@ -40,7 +40,7 @@ const bear: BearData[] = [
         file: "markdown/projects/medichain.md",
         icon: "i-heroicons-solid:fire",
         excerpt: "Blockchain telemedicine access log.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/MediChain-main"
       },
       {
         id: "mimo-studio",
@@ -71,7 +71,7 @@ const bear: BearData[] = [
         file: "markdown/projects/medichain.md",
         icon: "i-carbon:code",
         excerpt: "Blockchain telemedicine access log.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/MediChain-main"
       },
       {
         id: "sw-civic-lens",
@@ -79,7 +79,7 @@ const bear: BearData[] = [
         file: "markdown/projects/civic-lens.md",
         icon: "i-carbon:code",
         excerpt: "AI grievance redressal with YOLO.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/Civic-Lens-"
       },
       {
         id: "sw-tollchain",
@@ -103,7 +103,7 @@ const bear: BearData[] = [
         file: "markdown/projects/freducation.md",
         icon: "i-carbon:code",
         excerpt: "Community academic library.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/Freducation"
       },
       {
         id: "sw-spectra-guard",
@@ -111,7 +111,7 @@ const bear: BearData[] = [
         file: "markdown/projects/spectra-guard.md",
         icon: "i-carbon:code",
         excerpt: "FSOC PAT console.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/Spectra-Guard"
       },
       {
         id: "sw-mimo-studio",
@@ -135,7 +135,7 @@ const bear: BearData[] = [
         file: "markdown/projects/nafnet-sr.md",
         icon: "i-carbon:code",
         excerpt: "SEM restoration at 34.3 dB.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/NAFNet-SR"
       },
       {
         id: "sw-oasis",
@@ -182,7 +182,7 @@ const bear: BearData[] = [
         file: "markdown/projects/ai-health-monitor.md",
         icon: "i-tabler:cpu",
         excerpt: "Multi-sensor screening prototype.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/AURA"
       },
       {
         id: "em-irrigation",
@@ -198,7 +198,7 @@ const bear: BearData[] = [
         file: "markdown/projects/fall-direction-detection.md",
         icon: "i-tabler:cpu",
         excerpt: "TinyML fall direction.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/Fall-Detection-Machine-Learning"
       },
       {
         id: "em-env-robot",
@@ -222,7 +222,7 @@ const bear: BearData[] = [
         file: "markdown/projects/secure-sensor.md",
         icon: "i-tabler:cpu",
         excerpt: "OTP IoT telemetry.",
-        link: "https://github.com/Ritabrata777"
+        link: "https://github.com/Ritabrata777/HaloTrace"
       },
       {
         id: "em-tars",

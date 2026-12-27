@@ -2,7 +2,7 @@
 
 Jointly denoise, deblur, and `4x` super-resolve semiconductor SEM micrographs without paired clean ground-truth scans, achieving `34.30 dB` PSNR.
 
-[GitHub](https://github.com/Ritabrata777)
+[GitHub](https://github.com/Ritabrata777/NAFNet-SR)
 
 ## Problem
 

@@ -60,6 +60,7 @@ declare global {
   const useStore: typeof import('./stores/index')['useStore']
   const useSyncExternalStore: typeof import('react')['useSyncExternalStore']
   const useTransition: typeof import('react')['useTransition']
+  const useWindowMotion: typeof import('./hooks/useWindowMotion')['useWindowMotion']
   const useWindowSize: typeof import('./hooks/useWindowSize')['useWindowSize']
   const user: typeof import('./components/apps/VSCode')['user']
 }

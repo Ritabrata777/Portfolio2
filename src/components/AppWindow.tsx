@@ -1,6 +1,8 @@
 import React from "react";
 import { Rnd } from "react-rnd";
 import { minMarginX, minMarginY, appBarHeight } from "~/utils";
+import type { WindowPhase } from "~/utils/motion";
+import { useWindowMotion } from "~/hooks/useWindowMotion";
 
 const FullIcon = ({ size }: { size: number }) => (
   <svg
@@ -45,7 +47,7 @@ interface TrafficProps {
 
 interface WindowProps extends TrafficProps {
   title: string;
-  min: boolean;
+  phase: WindowPhase;
   width?: number;
   height?: number;
   minWidth?: number;
@@ -54,6 +56,7 @@ interface WindowProps extends TrafficProps {
   y?: number;
   z: number;
   focus: (id: string) => void;
+  onPhaseEnd: (id: string, phase: WindowPhase) => void;
   children: React.ReactNode;
 }
 
@@ -106,6 +109,9 @@ const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficP
 const Window = (props: WindowProps) => {
   const dockSize = useStore((state) => state.dockSize);
   const { winWidth, winHeight, isMobile: mobile } = useWindowSize();
+  const { id, phase, onPhaseEnd } = props;
+  const inert = phase === "closing" || phase === "minimizing" || phase === "restoring";
+  const isMin = phase === "minimized";
 
   const initWidth = Math.min(winWidth, props.width || 640);
   const initHeight = Math.min(winHeight, props.height || 400);
@@ -133,10 +139,10 @@ const Window = (props: WindowProps) => {
     });
   }, [winWidth, winHeight]);
 
+  useWindowMotion(id, phase, props.z, mobile, onPhaseEnd);
+
   const round = props.max ? "rounded-none" : "rounded-lg";
-  const minimized = props.min
-    ? "opacity-0 invisible transition-opacity duration-300"
-    : "";
+  const minimized = isMin ? "opacity-0 invisible pointer-events-none" : "";
   const border = props.max ? "" : "border border-gray-500/30";
   const width = mobile ? winWidth - 16 : props.max ? winWidth : state.width;
   const height = props.max ? winHeight : state.height;
@@ -150,15 +156,17 @@ const Window = (props: WindowProps) => {
     return (
       <section
         id={`window-${props.id}`}
+        data-phase={phase}
+        data-inert={inert ? "true" : undefined}
         className={`mobile-window bg-c-200 rounded-lg shadow-lg ${minimized}`}
         style={{ zIndex: props.z }}
         aria-label={props.title}
-        onPointerDown={() => props.focus(props.id)}
+        onPointerDown={() => !inert && props.focus(props.id)}
       >
         <div className="mobile-window-bar text-c-700">
-          <button type="button" aria-label={`Close ${props.title}`} onClick={(e) => { e.stopPropagation(); props.close(props.id); }}>✕</button>
+          <button type="button" aria-label={`Close ${props.title}`} onClick={(e) => { e.stopPropagation(); if (!inert) props.close(props.id); }}>✕</button>
           <span className="truncate font-semibold">{props.title}</span>
-          <button type="button" aria-label={`Minimize ${props.title}`} onClick={(e) => { e.stopPropagation(); props.setMin(props.id); }}>−</button>
+          <button type="button" aria-label={`Minimize ${props.title}`} onClick={(e) => { e.stopPropagation(); if (!inert) props.setMin(props.id); }}>−</button>
         </div>
         <div className="min-h-0 flex-1 overflow-hidden">{children}</div>
       </section>
@@ -206,18 +214,20 @@ const Window = (props: WindowProps) => {
       minWidth={props.minWidth ? props.minWidth : 200}
       minHeight={props.minHeight ? props.minHeight : 150}
       dragHandleClassName="window-bar"
-      disableDragging={props.max}
-      enableResizing={!props.max}
+      disableDragging={props.max || inert}
+      enableResizing={!props.max && !inert}
       lockAspectRatio={props.aspectRatio}
       lockAspectRatioExtraHeight={props.aspectRatio ? appBarHeight : undefined}
       style={{ zIndex: props.z }}
-      onMouseDown={() => props.focus(props.id)}
+      onMouseDown={() => !inert && props.focus(props.id)}
       className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized}`}
       id={`window-${props.id}`}
+      data-phase={phase}
+      data-inert={inert ? "true" : undefined}
     >
       <div
         className="window-bar relative h-6 text-center bg-c-200"
-        onDoubleClick={() => !disableMax && props.setMax(props.id)}
+        onDoubleClick={() => !disableMax && !inert && props.setMax(props.id)}
       >
         <TrafficLights
           id={props.id}

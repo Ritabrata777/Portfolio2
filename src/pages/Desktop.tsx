@@ -1,19 +1,17 @@
 import React from "react";
 import { apps, wallpapers } from "~/configs";
 import { minMarginY, isCompactScreen } from "~/utils";
+import { motion, type WindowPhase } from "~/utils/motion";
 import type { MacActions } from "~/types";
 
 interface DesktopState {
-  showApps: {
-    [key: string]: boolean;
+  appPhases: {
+    [key: string]: WindowPhase | undefined;
   };
   appsZ: {
     [key: string]: number;
   };
   maxApps: {
-    [key: string]: boolean;
-  };
-  minApps: {
     [key: string]: boolean;
   };
   maxZ: number;
@@ -64,10 +62,9 @@ const DesktopShortcut = ({
 export default function Desktop(props: MacActions) {
   const { winHeight, isMobile } = useWindowSize();
   const [state, setState] = useState({
-    showApps: {},
+    appPhases: {},
     appsZ: {},
     maxApps: {},
-    minApps: {},
     maxZ: 2,
     showLaunchpad: false,
     currentTitle: "Finder",
@@ -85,31 +82,22 @@ export default function Desktop(props: MacActions) {
   }));
 
   const getAppsData = (): void => {
-    let showApps = {},
-      appsZ = {},
-      maxApps = {},
-      minApps = {};
+    const appPhases: DesktopState["appPhases"] = {};
+    const appsZ: DesktopState["appsZ"] = {};
+    const maxApps: DesktopState["maxApps"] = {};
 
     apps.forEach((app) => {
-      showApps = {
-        ...showApps,
-        [app.id]: !!app.show
-      };
-      appsZ = {
-        ...appsZ,
-        [app.id]: 2
-      };
-      maxApps = {
-        ...maxApps,
-        [app.id]: false
-      };
-      minApps = {
-        ...minApps,
-        [app.id]: false
-      };
+      if (app.show) appPhases[app.id] = "open";
+      appsZ[app.id] = 2;
+      maxApps[app.id] = false;
     });
 
-    setState({ ...state, showApps, appsZ, maxApps, minApps });
+    setState((previous) => ({
+      ...previous,
+      appPhases,
+      appsZ,
+      maxApps
+    }));
   };
 
   useEffect(() => {
@@ -137,128 +125,129 @@ export default function Desktop(props: MacActions) {
     setState({ ...state, spotlight: !state.spotlight });
   };
 
-  const setWindowPosition = (id: string): void => {
-    const r = document.querySelector(`#window-${id}`) as HTMLElement;
-    const rect = r.getBoundingClientRect();
-    r.style.setProperty(
-      "--window-transform-x",
-      // "+ window.innerWidth" because of the boundary for windows
-      (window.innerWidth + rect.x).toFixed(1).toString() + "px"
-    );
-    r.style.setProperty(
-      "--window-transform-y",
-      // "- minMarginY" because of the boundary for windows
-      (rect.y - minMarginY).toFixed(1).toString() + "px"
-    );
-  };
-
   const setAppMax = (id: string, target?: boolean): void => {
-    const maxApps = state.maxApps;
-    if (target === undefined) target = !maxApps[id];
-    maxApps[id] = target;
-    setState({
-      ...state,
-      maxApps: maxApps,
-      hideDockAndTopbar: target
-    });
-  };
-
-  const setAppMin = (id: string, target?: boolean): void => {
-    const minApps = state.minApps;
-    if (target === undefined) target = !minApps[id];
-    minApps[id] = target;
-    setState({
-      ...state,
-      minApps: minApps
+    setState((previous) => {
+      const phase = previous.appPhases[id];
+      if (phase === "closing" || phase === "minimizing" || phase === "restoring") {
+        return previous;
+      }
+      const nextValue = target === undefined ? !previous.maxApps[id] : target;
+      const maxApps = { ...previous.maxApps, [id]: nextValue };
+      const hideDockAndTopbar = Object.keys(maxApps).some(
+        (appId) => Boolean(previous.appPhases[appId]) && maxApps[appId]
+      );
+      return {
+        ...previous,
+        maxApps,
+        hideDockAndTopbar
+      };
     });
   };
 
   const minimizeApp = (id: string): void => {
-    if (isCompactScreen()) {
-      setAppMin(id, true);
-      return;
-    }
-    setWindowPosition(id);
-
-    // get the corrosponding dock icon's position
-    let r = document.querySelector(`#dock-${id}`) as HTMLElement | null;
-    if (!r) {
-      setAppMin(id, true);
-      return;
-    }
-
-    const dockAppRect = r.getBoundingClientRect();
-
-    r = document.querySelector(`#window-${id}`) as HTMLElement;
-    // const appRect = r.getBoundingClientRect();
-    const posY = window.innerHeight - r.offsetHeight / 2 - minMarginY;
-    // "+ window.innerWidth" because of the boundary for windows
-    const posX = window.innerWidth + dockAppRect.x - r.offsetWidth / 2 + 25;
-
-    // translate the window to that position
-    r.style.transform = `translate(${posX}px, ${posY}px) scale(0.2)`;
-    r.style.transition = "ease-out 0.3s";
-
-    // add it to the minimized app list
-    setAppMin(id, true);
+    setState((previous) => {
+      const phase = previous.appPhases[id];
+      if (!phase || phase === "closing" || phase === "minimizing" || phase === "minimized") {
+        return previous;
+      }
+      return {
+        ...previous,
+        appPhases: { ...previous.appPhases, [id]: "minimizing" }
+      };
+    });
   };
 
+  const commitClosedApp = (previous: DesktopState, id: string): DesktopState => {
+    const appPhases = { ...previous.appPhases };
+    delete appPhases[id];
+    const maxApps = { ...previous.maxApps, [id]: false };
+    const hideDockAndTopbar = Object.keys(maxApps).some(
+      (appId) => Boolean(appPhases[appId]) && maxApps[appId]
+    );
+    return {
+      ...previous,
+      appPhases,
+      maxApps,
+      hideDockAndTopbar
+    };
+  };
+
+  const onPhaseEnd = useCallback((id: string, expectedPhase: WindowPhase): void => {
+    setState((previous) => {
+      if (previous.appPhases[id] !== expectedPhase) return previous;
+      if (expectedPhase === "closing") {
+        return commitClosedApp(previous, id);
+      }
+      if (expectedPhase === "minimizing") {
+        return {
+          ...previous,
+          appPhases: { ...previous.appPhases, [id]: "minimized" }
+        };
+      }
+      if (expectedPhase === "opening" || expectedPhase === "restoring") {
+        return {
+          ...previous,
+          appPhases: { ...previous.appPhases, [id]: "open" }
+        };
+      }
+      return previous;
+    });
+  }, []);
+
   const closeApp = (id: string): void => {
-    setAppMax(id, false);
-    const showApps = state.showApps;
-    showApps[id] = false;
-    setState({
-      ...state,
-      showApps: showApps,
-      hideDockAndTopbar: false
+    setState((previous) => {
+      const phase = previous.appPhases[id];
+      if (!phase || phase === "closing") return previous;
+
+      const reducedMotion =
+        typeof window !== "undefined" && window.matchMedia(motion.reduced).matches;
+
+      if (phase === "minimized" || reducedMotion) {
+        return commitClosedApp(previous, id);
+      }
+
+      return {
+        ...previous,
+        appPhases: { ...previous.appPhases, [id]: "closing" }
+      };
     });
   };
 
   const openApp = (id: string): void => {
-    // add it to the shown app list
-    const showApps = state.showApps;
-    showApps[id] = true;
-
-    // move to the top (use a maximum z-index)
-    const appsZ = state.appsZ;
-    const maxZ = state.maxZ + 1;
-    appsZ[id] = maxZ;
-
-    // get the title of the currently opened app
-    const currentApp = apps.find((app) => {
-      return app.id === id;
-    });
+    const currentApp = apps.find((app) => app.id === id);
     if (currentApp === undefined) {
       throw new TypeError(`App ${id} is undefined.`);
     }
 
-    setState({
-      ...state,
-      showApps: showApps,
-      appsZ: appsZ,
-      maxZ: maxZ,
-      currentTitle: currentApp.title,
-      showLaunchpad: false
+    setState((previous) => {
+      const currentPhase = previous.appPhases[id];
+      const nextPhase: WindowPhase =
+        !currentPhase || currentPhase === "closing"
+          ? "opening"
+          : currentPhase === "minimized" || currentPhase === "minimizing"
+            ? "restoring"
+            : currentPhase;
+      const maxZ = previous.maxZ + 1;
+      return {
+        ...previous,
+        appPhases: { ...previous.appPhases, [id]: nextPhase },
+        appsZ: { ...previous.appsZ, [id]: maxZ },
+        maxZ,
+        currentTitle: currentApp.title,
+        showLaunchpad: false
+      };
     });
-
-    const minApps = state.minApps;
-    // if the app has already been shown but minimized
-    if (minApps[id]) {
-      // move to window's last position
-      const r = document.querySelector(`#window-${id}`) as HTMLElement;
-      if (!isCompactScreen()) r.style.transform = `translate(${r.style.getPropertyValue(
-        "--window-transform-x"
-      )}, ${r.style.getPropertyValue("--window-transform-y")}) scale(1)`;
-      r.style.transition = "ease-in 0.3s";
-      // remove it from the minimized app list
-      minApps[id] = false;
-      setState((previous) => ({ ...previous, minApps, showLaunchpad: false }));
-    }
   };
+
+  const showApps = apps.reduce<{ [key: string]: boolean }>((acc, app) => {
+    acc[app.id] = Boolean(state.appPhases[app.id]);
+    return acc;
+  }, {});
 
   const renderAppWindows = () => {
     return apps.map((app) => {
-      if (app.desktop && state.showApps[app.id]) {
+      const phase = state.appPhases[app.id];
+      if (app.desktop && phase) {
         const props = {
           id: app.id,
           title: app.title,
@@ -271,8 +260,9 @@ export default function Desktop(props: MacActions) {
           y: app.y,
           z: state.appsZ[app.id],
           max: state.maxApps[app.id],
-          min: state.minApps[app.id],
+          phase,
           close: closeApp,
+          onPhaseEnd,
           setMax: setAppMax,
           setMin: minimizeApp,
           focus: openApp
@@ -358,7 +348,7 @@ export default function Desktop(props: MacActions) {
       {/* Dock */}
       <Dock
         open={openApp}
-        showApps={state.showApps}
+        showApps={showApps}
         showLaunchpad={state.showLaunchpad}
         toggleLaunchpad={toggleLaunchpad}
         hide={state.hideDockAndTopbar}

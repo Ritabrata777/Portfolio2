@@ -33,8 +33,24 @@
   pointer-events: none;
 }
 
+.genie {
+  position: fixed;
+  pointer-events: none;
+  max-width: none;
+}
+
 .window-bound > [id^="window-"] {
   pointer-events: auto;
+}
+
+.window-bound > [id^="window-"][data-inert="true"] {
+  pointer-events: none;
+}
+
+.window-bound > [id^="window-"][data-phase="closing"],
+.window-bound > [id^="window-"][data-phase="closing"] *,
+.window-bound > [id^="window-"][data-phase="closing"] *::before {
+  transition: none !important;
 }
 
 .innner-window {
